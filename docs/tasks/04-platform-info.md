@@ -28,6 +28,7 @@ Implement the first command: `platform_info`. After this task the plugin can ans
        pub os: OperatingSystem,
        pub version: String,            // human-readable, e.g., "14.5.0", "11.0 (22631)", "GNOME 47"
        pub de: Option<DesktopEnvironment>, // Linux only
+       pub global_menu_available: Option<bool>, // Linux only; None on macOS/Windows
        pub is_app_store_build: bool,
        pub supports_mica: bool,
        pub supports_acrylic: bool,
@@ -109,7 +110,7 @@ Implement the first command: `platform_info`. After this task the plugin can ans
    }
    ```
 
-   `src/platform/linux.rs` — full DE detection per [05-platform-linux.md § DE detection](../design/05-platform-linux.md#de-detection):
+   `src/platform/linux.rs` — full DE detection per [05-platform-linux.md § DE detection](../design/05-platform-linux.md#de-detection); `global_menu_available()` per [05-platform-linux.md § Menu bar](../design/05-platform-linux.md#menu-bar):
    ```rust
    use crate::models::{PlatformInfo, OperatingSystem, DesktopEnvironment};
 
@@ -119,6 +120,7 @@ Implement the first command: `platform_info`. After this task the plugin can ans
            os: OperatingSystem::Linux,
            version: lsb_release(),
            de: Some(de),
+           global_menu_available: Some(global_menu_available()), // cached OnceLock; probed at init
            is_app_store_build: false,
            supports_mica: false,
            supports_acrylic: false,
@@ -184,6 +186,8 @@ Implement the first command: `platform_info`. After this task the plugin can ans
 - [ ] On macOS, `version` matches `sw_vers -productVersion` output.
 - [ ] On Windows, `version` includes the build number (matches `[System.Environment]::OSVersion.Version`).
 - [ ] On Linux, `de` is set correctly for `XDG_CURRENT_DESKTOP=GNOME:ubuntu` (returns `Gnome`).
+- [ ] On Linux, `globalMenuAvailable` is `Some(false)` when `com.canonical.AppMenu.Registrar` is absent; `Some(true)` when present.
+- [ ] On macOS and Windows, `globalMenuAvailable` is `None`.
 - [ ] `supports_liquid_glass` is `true` only on macOS 26+.
 - [ ] `supports_mica` is `true` only on Windows 11 (build ≥ 22000).
 - [ ] `permissions/default.toml` includes `allow-platform-info`.

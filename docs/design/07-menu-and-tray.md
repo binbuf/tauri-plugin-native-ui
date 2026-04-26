@@ -17,7 +17,8 @@ Per saved guidance ([Justify plugin value-add over raw Tauri API]): an early pro
 | Declarative menu schema → reconciled diff against live menu tree | **plugin value-add**                            |
 | Custom-chrome HTML menu bar (Win/Linux) | **plugin value-add**                                                 |
 | Predefined-item smoothing across platforms (e.g. macOS NativeIcons, sensible Win/Linux fallbacks) | **plugin value-add**                          |
-| Chrome-mode awareness (HTML menu bar `null` on macOS, `null` on `chrome: 'native'` everywhere) | **plugin value-add**                            |
+| Chrome-mode awareness (HTML menu bar `null` on macOS, `null` on Linux when `globalMenuAvailable = true`, `null` on `chrome: 'native'` everywhere) | **plugin value-add**                            |
+| Linux global menu auto-routing (dbusmenu registration when `com.canonical.AppMenu.Registrar` is available) | **plugin value-add**                        |
 
 The strongest plugin value-add is **menu bar while `decorations: false`** — Tauri has no answer there. That anchors the design.
 
@@ -120,29 +121,132 @@ Predefined items: most map directly. macOS-specific predefined items (`hide`, `h
 
 ### Linux
 
-In `chrome: 'native'` on CSD-friendly DEs, GNOME-style apps don't have a menu bar at all (menus are app-specific in the header bar). The plugin emits `tracing::info!` and renders nothing.
+`menu.applyDeclarative(schema)` is the same call as on other platforms. The plugin routes based on DE capabilities detected at startup:
 
-In `chrome: 'custom'`, behavior matches Windows: HTML menu bar via `<MenuBar>`.
+| Condition | Route | `<MenuBar>` |
+|-----------|-------|-------------|
+| `globalMenuAvailable = true` | Export dbusmenu tree on session bus; call `com.canonical.AppMenu.Registrar.RegisterWindow(xid, path)` | `null` (DE renders the global bar) |
+| `globalMenuAvailable = false`, `chrome: 'custom'`, CSD DE | HTML `<MenuBar>` | renders |
+| `globalMenuAvailable = false`, `chrome: 'native'` | nothing | `null` |
 
-On KDE, even in `chrome: 'custom'`, SSD is intact and we render no HTML menu bar (the OS app menu protocol takes over).
+`globalMenuAvailable` is detected at plugin init by pinging `com.canonical.AppMenu.Registrar` (see [05-platform-linux.md § Menu bar](./05-platform-linux.md#menu-bar)) and exposed in `platform.info()`. Developers do not branch on this — the plugin routes automatically.
+
+When `globalMenuAvailable = true`, the plugin registers a `com.canonical.dbusmenu` service and calls `Registrar.RegisterWindow`. On subsequent `menu.applyDeclarative` calls the reconciler emits `LayoutUpdated` and `ItemsPropertiesUpdated` signals. Item activation arrives via `EventGroup` and is forwarded as `native-ui://menu-action` — the same event topic as every other platform.
+
+Linux menu work is **v1.1** scope. In MVP, `globalMenuAvailable` is detected and exposed and `<MenuBar>` respects it, but dbusmenu registration is a no-op (`tracing::warn!`).
 
 ## Custom-chrome menu bar (Win/Linux)
 
-`<MenuBar>` is the plugin's value-add. The component:
+`<MenuBar>` is the plugin's value-add for custom-chrome apps. It renders an HTML menu bar that matches the behavior of a native OS menu bar on Windows and Linux (when the DE has no global menu).
 
-1. Reads the same `MenuSchema` the consumer passed to `menu.applyDeclarative`. (The schema is stored in React context; see [13-custom-chrome-components task](../tasks/13-custom-chrome-components.md).)
-2. Renders an HTML menu bar with platform-flavored tokens (Win 11 Fluent-y, Linux Adwaita-y).
-3. On click of a top-level item, opens a `<Popover>` (Floating UI, [10-components.md](./10-components.md)) showing the submenu.
-4. Selection of a leaf item dispatches `native-ui://menu-action` with the same `{ id, checked? }` shape — *single source of truth* for menu actions, regardless of OS.
+`<MenuBar>` returns `null` in three cases: macOS (always), Linux when `globalMenuAvailable = true` (DE renders the global bar instead), and `chrome: 'native'` on any platform (OS draws it).
 
-Accessibility:
+### Behavior library
 
-- `role="menubar"` on the bar, `role="menuitem"` on items, `role="menu"` on submenus.
-- Keyboard: arrow keys, Home/End, type-ahead (critical and frequently missed), Alt to focus the menu, Esc to dismiss.
-- `aria-haspopup="menu"` on top-level items that have submenus.
-- Focus ring meets `forced-colors: active` — uses `outline` not `box-shadow`.
+The `<MenuBar>` requires **menubar-level coordination** that a single `@zag-js/menu` machine does not provide. Specifically, hover-to-open roving requires shared "menubar active" state across all top-level triggers. Zag.js does not currently ship a `menubar` machine. Per the fallback strategy in [10-components.md § behavior-layer](./10-components.md#behavior-layer), we use **`react-aria-components`' `Menubar` + `MenuTrigger` + `Menu` + `Submenu`** primitives for the React adapter — these are gold-standard ARIA implementations that cover all required behaviors out of the box. Bits UI's `Menubar` is used for the Svelte adapter.
 
-We use Zag.js's `menu` machine (or Bits UI's `Menu`) for the behavior layer where possible; this stays consistent with the v1.0 component plan in [10-components.md](./10-components.md).
+### Schema additions for menubar display
+
+`SubmenuNode` gains a `mnemonic` field:
+
+```ts
+export type SubmenuNode = {
+  type: "submenu";
+  id: string;
+  label: string;
+  mnemonic?: string; // single letter matching a char in label; e.g. 'F' for "File"
+  enabled?: boolean;
+  items: MenuItemNode[];
+};
+```
+
+Convention mirrors Win32 resource strings: the mnemonic letter matches the character that would carry `&` in a Win32 resource (e.g., `label: "File"` + `mnemonic: "F"`). The schema accepts an explicit `mnemonic` string rather than the `&`-prefix convention to keep the schema legible in JSON.
+
+### Hover-to-open (roving)
+
+When the menubar is in **active mode** (any top-level menu is open), hovering over a sibling top-level trigger immediately closes the current menu and opens the hovered one — no click required. This is the defining characteristic of a native menu bar.
+
+- **Enter active mode**: user clicks a top-level trigger, or focuses it via keyboard and opens it.
+- **Exit active mode**: Esc, click outside the menu tree, or focus leaves the menubar entirely.
+- **Hover in inactive state**: hovering alone does not open menus (prevents accidental activation while the mouse passes across the titlebar drag region).
+- **Toggle**: clicking an already-open trigger closes it (deactivates).
+
+react-aria-components' `Menubar` handles this state automatically.
+
+### Mnemonics (Alt+Letter)
+
+- **Alt alone** (keydown): focuses the menubar (existing spec), and **makes mnemonic underlines visible** across all top-level labels.
+- **Alt+Letter** (while Alt is held): directly opens the matching top-level submenu without requiring the menubar to be focused first.
+- **Letter alone** (while menubar is focused and no menu is open): opens the matching top-level submenu.
+- **Underline rendering**: wrap the mnemonic character in `<u class="nui-mnemonic">`. In normal state the underline is hidden (`text-decoration: none; font-style: inherit`). On `:root[data-menu-mnemonics-visible] .nui-mnemonic` apply `text-decoration: underline`. A global `keydown`/`keyup` handler on `Alt` toggles `data-menu-mnemonics-visible` on `<html>`.
+- Mnemonics are **Windows-only behavior** — skip the visibility toggle on Linux and the keyboard handler on macOS (moot, since `<MenuBar>` returns null there).
+
+### Accelerator display
+
+`ItemNode.accelerator` is rendered as a right-aligned label in the popup menu item row. Platform rendering:
+
+| Schema value | Windows display | Linux display |
+|---|---|---|
+| `"Cmd+S"` | `Ctrl+S` | `Ctrl+S` |
+| `"Ctrl+Shift+S"` | `Ctrl+Shift+S` | `Ctrl+Shift+S` |
+
+The accelerator column is always present and right-aligned (flex: `justify-content: space-between`), so labels don't shift between items that have and don't have accelerators. The accelerator text itself is de-emphasized via `--nui-color-fg-muted` and a smaller font size.
+
+```
+┌───────────────────────────────────┐
+│  Save                   Ctrl+S    │
+│  Save As…         Ctrl+Shift+S    │
+│  ─────────────────────────────    │
+│  Open…                  Ctrl+O    │
+│  Recent Files        ▶            │
+└───────────────────────────────────┘
+```
+
+Accelerator display is visual only — actual shortcut registration is the consumer's responsibility.
+
+### Submenu hover delay and mouse safety triangle
+
+For nested submenus (a `SubmenuNode` inside a popup), hovering a trigger item:
+
+1. Opens the nested submenu after a **300 ms delay** — prevents flickering when the cursor moves across submenu triggers without intent to open.
+2. Keeps the nested submenu open while the cursor is inside the **mouse safety triangle**: the triangular zone between the current cursor position and the far corners of the nested submenu panel. This prevents accidental dismissal when the cursor moves diagonally from the trigger toward the submenu.
+
+Implementation: use `@floating-ui/react`'s `safePolygon` option on the `useHover` interaction hook (which react-aria-components delegates to internally). No custom triangle math needed.
+
+### Check and radio state
+
+`CheckItemNode` renders a leading **checkmark glyph** (✓) when `checked: true`. The icon slot is **always reserved at fixed width** (same column as the icon slot) so labels don't shift when items toggle. `role="menuitemcheckbox"` + `aria-checked`.
+
+Radio groups (future `RadioGroupNode` / `RadioItemNode` in v1) use `role="menuitemradio"` + `aria-checked`, with only one `true` per group enforced by the reconciler.
+
+### Icon slot
+
+`ItemNode.iconName` / `IconItemNode` renders the icon in the leading slot (same fixed-width column as the checkmark). Until `@native-ui/icons` resolution lands ([task 18](../tasks/18-icons-package.md)), an empty `<span aria-hidden="true" class="nui-menuitem__icon-slot" />` preserves the column width so the layout is stable.
+
+Icons and checkmarks share one column — a menu item cannot show both simultaneously.
+
+### Disabled items
+
+`enabled: false` → `aria-disabled="true"`, `pointer-events: none`, `opacity: var(--nui-disabled-opacity)`. Disabled items remain in the keyboard arrow-key sequence (removing them would change the announced count for screen readers) but are **skipped** by the keyboard handler for Enter/Space activation. react-aria handles this correctly.
+
+### Accessibility
+
+- `role="menubar"` on the bar, `role="menuitem"` + `aria-haspopup="menu"` on top-level triggers, `role="menu"` on popup panels, `role="menuitem"` / `role="menuitemcheckbox"` on leaf items.
+- Keyboard (react-aria-components defaults, all required):
+  - **Left / Right arrow**: move between top-level items; opens the next item's menu if menubar is in active mode.
+  - **Down arrow** on top-level trigger: opens the submenu and moves focus to first item.
+  - **Up / Down arrow** inside a menu: navigate items (wraps).
+  - **Right arrow** on a submenu trigger inside a popup: opens the nested submenu.
+  - **Left arrow** inside a nested submenu: closes it, returns focus to the trigger.
+  - **Home / End**: jump to first / last item in the current menu.
+  - **Type-ahead**: pressing a letter key focuses the next item in the open menu whose label starts with that letter (cycles if multiple).
+  - **Enter / Space**: activates the focused item.
+  - **Alt** (Windows): shows mnemonic underlines; focuses menubar. Alt alone does NOT open any menu.
+  - **Alt+Letter** (Windows): opens the matching top-level submenu.
+  - **F10** (Windows): focuses menubar.
+  - **Esc**: closes the innermost open menu; if at top level, exits active mode.
+- Focus ring: `outline`-based (not `box-shadow`), meets `forced-colors: active`.
+- Separator: `role="separator"` + `aria-orientation="horizontal"`.
 
 ## Tray reconciler
 

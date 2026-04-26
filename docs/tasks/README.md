@@ -20,7 +20,7 @@ Per [00-overview.md](../design/00-overview.md), MVP delivers:
 8. Test matrix on three OS runners with Lost Pixel visual regression and axe-core a11y.
 9. Changesets-linked publishing pipeline + Starlight docs site.
 
-Out of MVP: Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/toasts/etc.), mini apps beyond kitchen-sink, KDE/SSD-aware Linux skin, View Transitions polish.
+Out of MVP: Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/toasts/etc.), mini apps beyond kitchen-sink, KDE/SSD-aware Linux skin, View Transitions polish, Linux global menu dbusmenu registration (task 22 — v1.1).
 
 ## Index
 
@@ -48,6 +48,7 @@ Out of MVP: Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/to
 | 19 | [Kitchen-sink Tauri example](./19-kitchen-sink-example.md)                                        | 11–18        |
 | 20 | [Test pipeline: Vitest, Playwright, Lost Pixel, axe](./20-test-pipeline.md)                       | 19           |
 | 21 | [Release pipeline: Changesets, polyglot sync, Starlight](./21-release-pipeline.md)                | 20           |
+| 22 | [Linux global menu: dbusmenu registration](./22-linux-global-menu.md)                             | 04, 15, 16   |
 
 ## Tracking status
 

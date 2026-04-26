@@ -99,6 +99,81 @@ In `chrome: 'custom'` mode, call `gtk_window.set_titlebar(None)` to remove the G
 
 Default to Adwaita-light skin if `chrome: 'custom'` is requested; SSD if not.
 
+## Menu bar
+
+### Auto-detection
+
+At startup the plugin pings `com.canonical.AppMenu.Registrar` on the session bus. Any DE that exposes this service — KDE with its Global Menu plasmoid, XFCE with `xfce4-appmenu-plugin`, etc. — will respond. The result is stored as `globalMenuAvailable: bool` and included in `platform.info()`.
+
+Because the DBus ping is async but `platform_info()` is synchronous, the detection runs once at plugin init via `tauri::async_runtime::block_on` with a 200 ms timeout, and the result is cached in a `std::sync::OnceLock<bool>`. Any timeout is treated as `false`.
+
+```rust
+// Sketch — src/platform/linux.rs
+use zbus::Connection;
+
+pub async fn probe_global_menu(conn: &Connection) -> bool {
+    tokio::time::timeout(
+        std::time::Duration::from_millis(200),
+        conn.call_method(
+            Some("com.canonical.AppMenu.Registrar"),
+            "/com/canonical/AppMenu/Registrar",
+            Some("org.freedesktop.DBus.Peer"),
+            "Ping",
+            &(),
+        ),
+    )
+    .await
+    .map(|r| r.is_ok())
+    .unwrap_or(false)
+}
+
+static GLOBAL_MENU_AVAILABLE: OnceLock<bool> = OnceLock::new();
+
+pub fn global_menu_available() -> bool {
+    *GLOBAL_MENU_AVAILABLE.get_or_init(|| {
+        tauri::async_runtime::block_on(async {
+            let Ok(conn) = Connection::session().await else { return false };
+            probe_global_menu(&conn).await
+        })
+    })
+}
+```
+
+### Routing (zero developer branching required)
+
+`menu.applyDeclarative(schema)` is the same call regardless of platform. The plugin routes internally:
+
+| Condition | Route | `<MenuBar>` |
+|-----------|-------|-------------|
+| `globalMenuAvailable = true` | Export dbusmenu tree; call `Registrar.RegisterWindow(xid, menuPath)` | returns `null` |
+| `globalMenuAvailable = false`, `chrome: 'custom'`, CSD DE | HTML `<MenuBar>` | renders |
+| `globalMenuAvailable = false`, `chrome: 'native'` | nothing | returns `null` |
+
+### dbusmenu protocol (v1.1)
+
+When `globalMenuAvailable = true`, the plugin exports a `com.canonical.dbusmenu` service at path `/com/binbuf/native_ui/menu/{window_id}` on the session bus:
+
+1. Implement `GetLayout`, `GetGroupProperties`, `AboutToShowGroup`, `EventGroup` per the [freedesktop dbusmenu spec](https://www.freedesktop.org/wiki/Specifications/dbusmenu-spec/).
+2. Map `MenuSchema` nodes to dbusmenu layout — each node is `(id: i32, properties: a{sv}, children: av)`.
+3. On reconciler update, emit `LayoutUpdated(revision: u32, parent_id: i32)` and `ItemsPropertiesUpdated` signals.
+4. Handle `Event` / `EventGroup` calls from the DE for item activation; forward as `native-ui://menu-action`.
+
+Dependency: `zbus` (already brought in by `ashpd`). Use `#[zbus::interface]` macro. No new crate needed.
+
+### KDE Wayland: XID vs surface handle
+
+`Registrar.RegisterWindow(xid: u32, menuPath: s)` takes an X11 window ID. On X11 or XWayland this is available via Tauri's `Window::hwnd()` (tao exposes the underlying X11 XID). On Wayland-native KDE (no `DISPLAY` set), KWin exposes `org.kde.KWin.PlasmaShell` for surface-based menu registration instead.
+
+Detection: if `WAYLAND_DISPLAY` is set and `DISPLAY` is not → attempt KWin Wayland path; otherwise use XID. The Wayland-native KDE path is **deferred to v1.2**. Document as a known gap.
+
+### Scope
+
+All dbusmenu registration work is **v1.1**. MVP behaviour:
+- `global_menu_available()` detection runs at plugin init and the result is cached.
+- Result is included in `platform.info()` as `globalMenuAvailable`.
+- `menu.applyDeclarative` on Linux returns `Ok(())` with `tracing::warn!("native-ui: Linux dbusmenu registration is best-effort until v1.1")`.
+- `<MenuBar>` already respects `globalMenuAvailable = true` and returns `null` (even in MVP, so apps don't render a duplicate HTML bar while the DE shows the global one).
+
 ## Theme / accent / contrast detection — `ashpd`
 
 Use **`ashpd`** (Rust + zbus wrapper for XDG Desktop Portals, ~550K downloads/month) for theme/accent/contrast detection through `org.freedesktop.appearance`. This is the portable, Flatpak-safe path. Falling back to `gsettings` is non-portable and breaks under sandboxing.
