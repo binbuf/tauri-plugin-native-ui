@@ -20,7 +20,9 @@ Per [00-overview.md](../design/00-overview.md), MVP delivers:
 8. Test matrix on three OS runners with Lost Pixel visual regression and axe-core a11y.
 9. Changesets-linked publishing pipeline + Starlight docs site.
 
-Out of MVP: Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/toasts/etc.), mini apps beyond kitchen-sink, KDE/SSD-aware Linux skin, View Transitions polish, Linux global menu dbusmenu registration (task 22 — v1.1).
+Out of MVP (v0.x): Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/toasts/etc.), mini apps (tasks 23–27), KDE/SSD-aware Linux skin, View Transitions polish, Linux global menu dbusmenu registration (task 22 — v1.1).
+
+v1.0 scope: tasks 23–27 (five mini apps) plus component implementations for Sidebar, Toolbar, Breadcrumbs, Slide-out sheets, Toasts, Tooltips, Context menus, Popups/popovers, Status bar, Resizable panes, Tree view, List view, Progress bars, Spinners, Badges, Color pickers. Linux Adwaita full support.
 
 ## Index
 
@@ -49,6 +51,20 @@ Out of MVP: Svelte adapter, full v1.0 component catalog (sidebar/sheets/panes/to
 | 20 | [Test pipeline: Vitest, Playwright, Lost Pixel, axe](./20-test-pipeline.md)                       | 19           |
 | 21 | [Release pipeline: Changesets, polyglot sync, Starlight](./21-release-pipeline.md)                | 20           |
 | 22 | [Linux global menu: dbusmenu registration](./22-linux-global-menu.md)                             | 04, 15, 16   |
+
+## v1.0 Mini-app tasks
+
+These tasks depend on task 19 (kitchen-sink) and task 20 (test pipeline). They can be executed in parallel with each other once those prerequisites are complete.
+
+| # | Task | Depends on | Key plugin(s) |
+|---|---|---|---|
+| 23 | [Calendar mini app](./23-mini-app-calendar.md) | 19, 20 | tauri-plugin-notification, tauri-plugin-sql |
+| 24 | [Calculator mini app](./24-mini-app-calculator.md) | 19, 20 | tauri-plugin-clipboard-manager |
+| 25 | [Contacts mini app](./25-mini-app-contacts.md) | 19, 20 | tauri-plugin-dialog, tauri-plugin-sql |
+| 26 | [Music Player mini app](./26-mini-app-music-player.md) | 19, 20 | tauri-plugin-global-shortcut, tauri-plugin-fs |
+| 27 | [NotePad mini app](./27-mini-app-notepad.md) | 19, 20 | tauri-plugin-fs, tauri-plugin-dialog, tauri-plugin-opener |
+
+All five mini apps also use `tauri-plugin-window-state` and `tauri-plugin-store`. See [15-mini-apps.md](../design/15-mini-apps.md) for the full per-app design.
 
 ## Tracking status
 

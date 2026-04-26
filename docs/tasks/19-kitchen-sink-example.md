@@ -26,6 +26,24 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
    Then:
    - Replace dependencies with workspace versions: `"@native-ui/react": "workspace:*"`, `"@native-ui/icons": "workspace:*"`, `"@native-ui/tokens": "workspace:*"`, `"@native-ui/tauri": "workspace:*"`.
    - Add `tauri-plugin-native-ui = { path = "../../crates/tauri-plugin-native-ui" }` to `src-tauri/Cargo.toml`.
+   - Add third-party plugin JS deps to `package.json`:
+     ```json
+     "@tauri-apps/plugin-notification": "^2",
+     "@tauri-apps/plugin-dialog": "^2",
+     "@tauri-apps/plugin-store": "^2",
+     "@tauri-apps/plugin-clipboard-manager": "^2",
+     "@tauri-apps/plugin-updater": "^2",
+     "@tauri-apps/plugin-window-state": "^2"
+     ```
+   - Add matching Cargo deps to `src-tauri/Cargo.toml`:
+     ```toml
+     tauri-plugin-notification = "2"
+     tauri-plugin-dialog = "2"
+     tauri-plugin-store = "2"
+     tauri-plugin-clipboard-manager = "2"
+     tauri-plugin-updater = "2"
+     tauri-plugin-window-state = "2"
+     ```
 
 2. **Tailwind 4 + tokens**
    `src/styles.css`:
@@ -87,6 +105,12 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
    pub fn run() {
        tauri::Builder::default()
            .plugin(tauri_plugin_native_ui::init())
+           .plugin(tauri_plugin_notification::init())
+           .plugin(tauri_plugin_dialog::init())
+           .plugin(tauri_plugin_store::Builder::default().build())
+           .plugin(tauri_plugin_clipboard_manager::init())
+           .plugin(tauri_plugin_updater::Builder::new().build())
+           .plugin(tauri_plugin_window_state::Builder::default().build())
            .run(tauri::generate_context!())
            .expect("error while running tauri application");
    }
@@ -117,10 +141,12 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
    ├── main.tsx
    ├── App.tsx
    ├── pages/
-   │   ├── Home.tsx                  # /
+   │   ├── Home.tsx                  # / — plugin surface cards + mini-app launcher gallery
    │   ├── ChromeModes.tsx           # /chrome
+   │   ├── Components.tsx            # /components — categorized component gallery
    │   ├── MenuShowcase.tsx          # /menu
    │   ├── TrayShowcase.tsx          # /tray
+   │   ├── ThirdParty.tsx            # /third-party — live plugin integration demos
    │   ├── Theme.tsx                 # /theme
    │   ├── Icons.tsx                 # /icons (with data-platform-override side-by-side)
    │   └── States.tsx                # /states/{component} — for visual regression
@@ -133,17 +159,31 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 
 7. **Pages content**
 
-   **Home.tsx** — Quick start cards: "Native chrome", "Custom chrome", "Theme subscription", "Menu", "Tray", "Icons". Each links to its showcase.
+   **Home.tsx** — Two sections:
+
+   *Section A — Plugin surface cards* (3-column grid, small): Native Chrome, Custom Chrome, Components, Menus, Tray, Third-party Plugins, Theme, Icons, States. Each card is a navigation link.
+
+   *Section B — Mini App Gallery* (2–3 column grid, larger cards): Calendar, Calculator, Contacts, Music Player, NotePad. Each card shows: app name, one-line description, chrome mode badge (`native` or `custom`), key plugin chips (e.g., "tauri-plugin-sql", "tauri-plugin-notification"), and an "Open" button that is **disabled** with a "Coming in v1.0" tooltip in the MVP. The cards are present now so the `Home.tsx` structure is stable — no restructuring needed when tasks 23–27 land.
 
    **ChromeModes.tsx** — Side-by-side text + button to "Open custom-chrome window".
 
-   **MenuShowcase.tsx** — Live menu: file/edit/view/window submenus with predefined items + custom items + check items. Buttons that mutate the schema (e.g., "Toggle Always-on-top check" updates the `<Check>` node's `checked` and re-applies). Logs `native-ui://menu-action` events.
+   **Components.tsx** — Categorized showcase of every v1.0 component with live interactive demos. Four sections:
+   - *Navigation:* Sidebar (with live content), Toolbar (with segmented control), Breadcrumbs
+   - *Overlays:* Sheet (open/close demo), Toast (trigger button), Tooltip (hover demo), Context menu (right-click target), Popover (trigger button)
+   - *Layout:* Status bar (with live text), Resizable panes (draggable separator demo)
+   - *Data Display:* Tree view (file-tree demo data), List view (contacts demo data), Progress bar (determinate + indeterminate), Spinner (three sizes), Badge (various counts), Color picker
+
+   Each component section: title, one-sentence description, live interactive demo, "Platform notes" collapse. This page doubles as the visual-regression target for v1.0 components at `/states/components`.
+
+   **MenuShowcase.tsx** — Live menu: file/edit/view/window submenus with predefined items + custom items + check items. Buttons that mutate the schema (e.g., "Toggle Always-on-top check"). Logs `native-ui://menu-action` events.
 
    **TrayShowcase.tsx** — Buttons to apply different tray schemas (idle / notification / recording icon variants). Logs `native-ui://tray-action`.
 
+   **ThirdParty.tsx** — One section per showcased plugin: notification (trigger test notification button), dialog (open/save file demo buttons), store (read/write key-value demo), clipboard-manager (copy text / read clipboard demo), updater ("Check for Updates" button — shows dev-mode message if no update endpoint is configured), window-state (informational panel explaining that all mini apps use this). Each section shows: capability/permission required, the JS API call used, a live interactive demo.
+
    **Theme.tsx** — Live readouts of `useTheme()`, `useAccent()`, `useContrast()`, `useReducedMotion()`. Visual swatches showing how tokens change with system settings.
 
-   **Icons.tsx** — Grid of all ~120 icon names. Per-subtree `data-platform-override` blocks for side-by-side mac/win/linux comparison (the saved-memory dev tool — *not* a runtime override).
+   **Icons.tsx** — Grid of all ~120 icon names. Per-subtree `data-platform-override` blocks for side-by-side mac/win/linux comparison (dev tool — *not* a runtime override).
 
    **States.tsx** — A grid of every component in every state, used as a Lost Pixel visual-regression target. Disable animations on this route via a CSS rule on `body[data-states-page]`.
 
@@ -196,6 +236,23 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
     - Accent change (system) updates accent swatches.
     - Menu/tray actions log to console.
 
+11. **Update menu schema**
+    Add to `menu/schema.ts`:
+    - `File > Open Mini App >` submenu with items for each of the five mini apps. In MVP these items log "Coming in v1.0" to the console; they'll be wired to `WebviewWindow` in tasks 23–27.
+    - `Help > Check for Updates…` wired to `@tauri-apps/plugin-updater`'s `check()` method. Show a dialog with the update status; in dev mode it logs "No update endpoint configured".
+    - `Help > Third-party Plugins…` navigates to `/third-party`.
+
+12. **Mini-app placeholder window configs**
+    Add five entries with `create: false` to `src-tauri/tauri.conf.json`'s `app.windows` array:
+    ```jsonc
+    { "label": "mini-calendar", "title": "Calendar", "width": 1100, "height": 750, "minWidth": 800, "minHeight": 600, "decorations": true, "create": false },
+    { "label": "mini-calculator", "title": "Calculator", "width": 320, "height": 500, "decorations": false, "transparent": true, "create": false },
+    { "label": "mini-contacts", "title": "Contacts", "width": 900, "height": 650, "minWidth": 700, "minHeight": 500, "decorations": true, "create": false },
+    { "label": "mini-music", "title": "Music", "width": 1000, "height": 680, "minWidth": 800, "minHeight": 560, "decorations": false, "transparent": true, "create": false },
+    { "label": "mini-notepad", "title": "Untitled — NotePad", "width": 800, "height": 600, "minWidth": 500, "minHeight": 400, "decorations": false, "transparent": true, "create": false }
+    ```
+    These stubs mean the kitchen-sink already declares the window shapes; tasks 23–27 will populate the actual app content.
+
 ## Acceptance criteria
 
 - [ ] `pnpm --filter kitchen-sink-react tauri dev` opens the app on all three OSes.
@@ -213,11 +270,18 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 - [ ] Icons page renders all 120 registered names.
 - [ ] States page is reachable for Lost Pixel snapshot capture.
 - [ ] `data-platform-override` on the Icons page only affects `<Icon>` rendering — chrome and theme remain truthful.
+- [ ] `Home.tsx` renders both plugin-surface cards (Section A) and mini-app gallery cards (Section B).
+- [ ] Mini-app gallery cards show chrome mode badge, plugin chips, and a disabled "Open" button with "Coming in v1.0" tooltip.
+- [ ] `/components` page renders all four component categories (Navigation, Overlays, Layout, Data Display) with live interactive demos.
+- [ ] `/third-party` page renders all six plugin sections with interactive demos.
+- [ ] `Help > Check for Updates…` invokes `tauri-plugin-updater` (logs "No update endpoint configured" in dev mode).
+- [ ] `File > Open Mini App >` submenu lists all five mini apps (logs "Coming in v1.0" on click in MVP).
 
 ## Out of scope
 
-- Mini apps (Calendar, Contacts, Calculator, Music Player, NotePad) — out of MVP per [00-overview.md](../design/00-overview.md). They land in v1.0.
+- Mini-app implementations (Calendar, Calculator, Contacts, Music Player, NotePad) — tasks 23–27, v1.0. The launcher cards and `tauri.conf.json` window stubs are included in this task; the actual app UIs are not.
 - Storybook — unnecessary for MVP given the kitchen-sink's coverage; add in v1.0 alongside more components.
+- Live update server configuration — `Help > Check for Updates…` shows a dev-mode message when no update endpoint is set; real endpoint config is deployment-specific.
 
 ## Notes
 

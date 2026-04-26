@@ -10,6 +10,7 @@ This directory contains the design and architecture documents for `tauri-plugin-
 - **03–05** are platform deep dives (macOS, Windows, Linux).
 - **06–11** are subsystems (chrome, menus/tray, theming, icons, components, accessibility).
 - **12–14** are cross-cutting concerns (testing, distribution, risks).
+- **15** is the mini-app gallery design (v1.0 example apps).
 
 ## Index
 
@@ -30,6 +31,7 @@ This directory contains the design and architecture documents for `tauri-plugin-
 | 12 | [testing.md](./12-testing.md)           | Vitest + Browser Mode + Playwright + Lost Pixel + axe    |
 | 13 | [distribution.md](./13-distribution.md) | Changesets, polyglot version sync, Starlight, releases   |
 | 14 | [risks.md](./14-risks.md)               | Named risks and mitigations                              |
+| 15 | [mini-apps.md](./15-mini-apps.md)       | Mini-app gallery: Calendar, Calculator, Contacts, Music, NotePad |
 
 ## Status
 

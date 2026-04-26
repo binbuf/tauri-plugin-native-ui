@@ -57,7 +57,7 @@ Per [docs/start/02-Research.md](../start/02-Research.md), MVP is **chrome-only p
 
 The plugin **does not**:
 
-1. **Re-wrap Tauri APIs that already work.** No re-wrapping `set_menu`, `event_listen`, dialog APIs, notification APIs, etc. Consumers go to `@tauri-apps/api` for these.
+1. **Re-wrap Tauri APIs that already work.** No re-wrapping `set_menu`, `event_listen`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-notification`, `@tauri-apps/plugin-fs`, `@tauri-apps/plugin-store`, `@tauri-apps/plugin-sql`, `@tauri-apps/plugin-clipboard-manager`, `@tauri-apps/plugin-global-shortcut`, `@tauri-apps/plugin-window-state`, `@tauri-apps/plugin-updater`, `@tauri-apps/plugin-opener`, etc. Consumers use these plugins directly alongside ours.
 2. **Mimic native widgets in HTML pixel-for-pixel.** No HTML facsimile of an `NSPopover` or `Combobox` flyout that VoiceOver/Narrator can't tell from real native. See [11-accessibility.md](./11-accessibility.md).
 3. **Provide a runtime platform-override for "skin testing".** Per the saved guidance "Two chrome modes, no skin tool": there is no UI to flip `data-platform` at runtime. The only platform overrides exist as a per-subtree dev tool (Icons docs page) and Playwright visual snapshots across a real OS matrix.
 4. **Support every Linux DE.** Adwaita-first, KDE-tolerated (we leave SSD intact), others best-effort. We will not draw a fake KWin titlebar.
@@ -107,7 +107,7 @@ See [06-chrome-modes.md](./06-chrome-modes.md) for the full contract and compone
 | Release | Surface                                                                                          |
 |---------|--------------------------------------------------------------------------------------------------|
 | v0.x    | Chrome-only: titlebar + traffic lights + Mica/vibrancy + declarative menu/tray + theme + tokens + icons. React adapter, macOS + Windows. **This is MVP.** |
-| v1.0    | ~15 components (status bar, sidebar, sheets, panes, toasts, tooltips, context menus, popups, toolbar, progress, spinners, badges, tree, list). Linux Adwaita. Kitchen-sink + 2 mini apps. |
+| v1.0    | ~15 components (status bar, sidebar, sheets, panes, toasts, tooltips, context menus, popups, toolbar, progress, spinners, badges, tree, list, color pickers). Linux Adwaita. Kitchen-sink with full component gallery, third-party plugin showcase, and mini-app launcher. Five mini apps: Calendar, Calculator, Contacts, Music Player, NotePad. Each demonstrates a distinct `tauri-apps/plugins-workspace` integration. See [15-mini-apps.md](./15-mini-apps.md). |
 | v2.0    | Svelte adapter (or community-maintained), remaining components, full mini-app set, KDE/Breeze graceful fallback. |
 
 This sequencing is what gives the plugin a real chance of surviving past 24 months without burning out the maintainer.

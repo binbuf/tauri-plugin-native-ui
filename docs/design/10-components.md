@@ -88,49 +88,71 @@ Custom-chrome HTML menu bar (Win/Linux only). See [07-menu-and-tray.md § custom
 
 ## v1.0 components
 
-Documented here for architecture continuity. Implementation is post-MVP and will require Zag.js or equivalent. Each entry is the platform decision matrix.
+Documented here for architecture continuity. Implementation is post-MVP and will require Zag.js or equivalent. Each entry is the platform decision matrix. Components are grouped by behavioral cohesion, not visual similarity.
 
-### Status bar
-HTML across platforms. Adwaita's `AdwToolbarView` bottom slot, Win 11's status-strip pattern, macOS HUD-style at the bottom. CSS-only; respects platform tokens.
+### Navigation
 
-### Sidebar
+These components anchor the user's position and primary navigation within the app window.
+
+#### Sidebar
 HTML with platform tokens. macOS: translucent via `NSVisualEffectMaterial::Sidebar` applied to the host window, with the HTML left-edge laid out transparent so vibrancy shows through. Windows: tokens for the Fluent 2 navigation pane. Linux: Adwaita `--sidebar-bg-color` + `AdwNavigationSplitView` semantics.
 
-### Slide-out sheets
-HTML. Spring-animated entry. macOS: `cubic-bezier(0.16, 1, 0.3, 1)` 400ms. Windows: Fluent `decelerateMid` 250ms. Linux: Adwaita `AdwDialog` semantics. `role="dialog"` + `aria-modal="true"` + `inert` on background.
-
-### Resizable panes
-HTML. Pointer-events on draggable separators. Persistent layout via `tauri-plugin-window-state` + per-pane localStorage. Honors `prefers-reduced-motion` on snap-to-position.
-
-### Toasts
-HTML. Adwaita `AdwToast` bottom-stacked, Fluent 2 right-stacked, macOS HUD center-bottom. Single timer-driven dismissal with hover-pause. `aria-live="polite"`.
-
-### Tooltips
-HTML, headless from Floating UI. Honors system tooltip-delay (~500ms default). `role="tooltip"` + `aria-describedby` linking.
-
-### Context menus
-**Native** via `tauri::menu::Menu::popup()` on macOS (VoiceOver/menu-rotor integration mandatory). **Hybrid** on Windows/Linux — HTML for in-app needs (e.g., editor right-click), native for system-shaped contexts. Plugin exposes both APIs; consumer chooses.
-
-### Popups / popovers
-HTML headless via Floating UI; CSS Anchor Positioning where the webview supports it (WebView2 ✅, WKWebView 17.4+ ✅, WebKitGTK 2.46+ ⚠️ partial).
-
-### Toolbar
+#### Toolbar
 HTML. macOS unified-toolbar + segmented-control; Win 11 command-bar; Adwaita `AdwHeaderBar` start/center/end slot.
 
-### Tree view
+#### Breadcrumbs
+HTML. Platform-appropriate separator (chevron on macOS/Windows, slash on Adwaita). `aria-label="Breadcrumb"` + `aria-current="page"` on last item. See open question below on whether this merits its own component vs a `<Toolbar>` content slot.
+
+### Overlays
+
+These components float above page content and require pointer/focus management.
+
+#### Slide-out sheets
+HTML. Spring-animated entry. macOS: `cubic-bezier(0.16, 1, 0.3, 1)` 400ms. Windows: Fluent `decelerateMid` 250ms. Linux: Adwaita `AdwDialog` semantics. `role="dialog"` + `aria-modal="true"` + `inert` on background.
+
+#### Toasts
+HTML. Adwaita `AdwToast` bottom-stacked, Fluent 2 right-stacked, macOS HUD center-bottom. Single timer-driven dismissal with hover-pause. `aria-live="polite"`.
+
+#### Tooltips
+HTML, headless from Floating UI. Honors system tooltip-delay (~500ms default). `role="tooltip"` + `aria-describedby` linking.
+
+#### Context menus
+**Native** via `tauri::menu::Menu::popup()` on macOS (VoiceOver/menu-rotor integration mandatory). **Hybrid** on Windows/Linux — HTML for in-app needs (e.g., editor right-click), native for system-shaped contexts. Plugin exposes both APIs; consumer chooses.
+
+#### Popups / popovers
+HTML headless via Floating UI; CSS Anchor Positioning where the webview supports it (WebView2 ✅, WKWebView 17.4+ ✅, WebKitGTK 2.46+ ⚠️ partial).
+
+### Layout
+
+These components control spatial division of the window interior.
+
+#### Status bar
+HTML across platforms. Adwaita's `AdwToolbarView` bottom slot, Win 11's status-strip pattern, macOS HUD-style at the bottom. CSS-only; respects platform tokens.
+
+#### Resizable panes
+HTML. Pointer-events on draggable separators. Persistent layout via `tauri-plugin-window-state` + per-pane localStorage. Honors `prefers-reduced-motion` on snap-to-position.
+
+### Data Display
+
+These components render lists, trees, and indicators.
+
+#### Tree view
 HTML virtualized with `@tanstack/react-virtual`. Flatten on render; `aria-tree` + `aria-treeitem` + `aria-expanded`. Keyboard: arrow keys, Home/End, type-ahead.
 
-### List view
+#### List view
 HTML virtualized. `role="listbox"` for selection lists; plain `<ul>` for navigation. Multiple selection via `aria-multiselectable`. Cmd+A on macOS, Ctrl+A on Windows/Linux.
 
-### Progress bars
+#### Progress bars
 HTML. Determinate via CSS `width` transition; indeterminate via CSS animation (no JS). macOS pinstripe/aqua, Win 11 Fluent gradient, Adwaita flat. Prefer `<progress>` element unless styling requirements force `role="progressbar"` `<div>`.
 
-### Spinners
+#### Spinners
 HTML CSS-only. Per-platform: macOS `NSProgressIndicator` style (12 lines fading in rotation), Win 11 ring spinner, Adwaita ring. Default 24px. `role="status"` + `aria-label`.
 
-### Badges
+#### Badges
 HTML CSS-only.
+
+#### Color pickers
+HTML across all three OSes. The native `NSColorPanel` / Win color dialog feel out-of-date and break theming. Headless via `react-aria-components` / Bits UI; styled with platform tokens.
 
 ## Components we do *not* ship
 
@@ -138,8 +160,40 @@ HTML CSS-only.
 - **Notifications** — depend on `tauri-plugin-notification`. No re-implementation.
 - **File / folder / save dialogs** — depend on `@tauri-apps/plugin-dialog`. No re-implementation.
 - **Print dialogs** — `window.print()` opens the OS print dialog. No re-implementation.
-- **Color pickers** — HTML across all three OSes. The native `NSColorPanel` / Win color dialog feel out-of-date and break theming. Headless via react-aria-components / Bits UI; styled with platform tokens. (Out of MVP, in v1.0.)
 - **Permission prompts** — Mix. Camera/microphone are platform-handled (browser-style consent in WebView2/WKWebView/WebKitGTK). Notification permission flows through `tauri-plugin-notification`. Filesystem permissions are Tauri capabilities (build-time).
+
+## Mini App Gallery
+
+The five mini apps in `examples/` are not toy demos — each is a genuinely usable application built on the plugin. Their primary purpose is to exercise every v1.0 component in a realistic context, giving developers a reference for how each component fits into a real app.
+
+Each app's **signature component** is the one it exercises that no other mini app does as a primary surface:
+
+| App | Signature component | Why |
+|---|---|---|
+| Calendar | Resizable panes | Sidebar + month/week/day content area, draggable separator |
+| Calculator | Toolbar segmented control | Standard/Scientific/Programmer/Currency mode switcher |
+| Contacts | List view + Sidebar | Three-pane master-detail with virtualized 10k+ contact list |
+| Music Player | Progress bar | Transport scrubber is the primary interactive surface |
+| NotePad | Status bar | Line/char/cursor/encoding display is the canonical status-bar showcase |
+
+Design philosophy: each mini app chooses its chrome mode for a real reason — none are arbitrarily assigned. Native chrome for long-session productivity apps (Calendar, Contacts); custom chrome where full vibrancy coverage matters (Calculator, Music Player, NotePad). See [15-mini-apps.md](./15-mini-apps.md) for the full per-app design.
+
+## Third-party plugin showcase
+
+The kitchen-sink and mini apps demonstrate that `tauri-plugin-native-ui` **composes cleanly with the official `tauri-apps/plugins-workspace` ecosystem**. We do not re-wrap any of these plugins; we use them as-is alongside ours.
+
+| Plugin | Showcased in |
+|---|---|
+| `tauri-plugin-notification` | Calendar — event reminders fire natively even when the window is minimized |
+| `tauri-plugin-dialog` | NotePad (open/save), Contacts (vCard import/export) |
+| `tauri-plugin-fs` | NotePad (file read/write), Music Player (library folder scan) |
+| `tauri-plugin-store` | All five mini apps — settings and state persistence |
+| `tauri-plugin-sql` | Contacts (contact DB), Calendar (events DB) — SQLite via migrations |
+| `tauri-plugin-clipboard-manager` | Calculator (copy result), NotePad (Edit > Copy/Paste) |
+| `tauri-plugin-global-shortcut` | Music Player — media keys work when the window is not focused |
+| `tauri-plugin-window-state` | All five mini apps — restore window size and position on relaunch |
+| `tauri-plugin-updater` | Kitchen-sink main app — `Help > Check for Updates…` |
+| `tauri-plugin-opener` | NotePad — `File > Open File Location` opens Finder/Explorer |
 
 ## Headless vs styled
 
@@ -184,3 +238,4 @@ function WindowControls() {
 - Whether `<TrafficLights variant="html" />` opt-in is worth the maintenance vs deleting it. Lean toward deleting for v1; revisit if community demand.
 - Whether `<MenuBar>` should support a "compact" Adwaita variant (3-dot ellipsis menu in header bar instead of menu bar). Probably v1.x.
 - Whether to expose Zag.js machines directly or hide them behind opaque components. Lean toward both — `@native-ui/core` exports machines, `@native-ui/react` re-exports adapter hooks (`useToast`, `usePopover`).
+- Whether `<Breadcrumbs>` merits its own component or is adequately covered by `<Toolbar>` content slots. Calendar and NotePad both have navigation paths but neither requires standalone breadcrumb state management.
