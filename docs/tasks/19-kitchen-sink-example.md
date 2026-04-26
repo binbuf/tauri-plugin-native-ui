@@ -67,37 +67,51 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
    }
    ```
 
-3. **Two chrome variants in one app**
-   The kitchen-sink ships two windows (or one window with a query-param switch) so reviewers can exercise both modes. Recommended: two separate `tauri.conf.json` window configs.
+3. **Single window, persisted chrome mode**
+   The kitchen-sink opens one window. The chrome mode (`custom` by default on first run) is persisted via `tauri-plugin-store` and applied on each launch. Switching modes requires a relaunch — see the design note at the end of this task.
+
+   `tauri.conf.json` declares no auto-created windows. `lib.rs` reads the stored preference in `.setup()` and builds the window programmatically with the correct flags:
 
    `src-tauri/tauri.conf.json`:
    ```jsonc
    {
      "app": {
        "macOSPrivateApi": false,
-       "windows": [
-         {
-           "label": "main-native",
-           "title": "Kitchen Sink — Native Chrome",
-           "width": 1280, "height": 800,
-           "decorations": true,
-           "transparent": false
-         },
-         {
-           "label": "main-custom",
-           "title": "Kitchen Sink — Custom Chrome",
-           "width": 1280, "height": 800,
-           "decorations": false,
-           "transparent": true,
-           "titleBarStyle": "Overlay",
-           "trafficLightPosition": { "x": 19, "y": 24 }
-         }
-       ]
+       "windows": []
      }
    }
    ```
 
-   The "main-native" window is the default; the menu has a "Window → Open Custom Chrome…" item that opens the second window.
+   `src-tauri/src/lib.rs` (`.setup()` addition):
+   ```rust
+   .setup(|app| {
+       let store = app.store("settings.json")?;
+       let chrome_mode = store
+           .get("chrome_mode")
+           .and_then(|v| v.as_str().map(|s| s.to_owned()))
+           .unwrap_or_else(|| "custom".to_owned());   // custom is the first-run default
+
+       let (decorations, transparent) = if chrome_mode == "native" {
+           (true, false)
+       } else {
+           (false, true)
+       };
+
+       WebviewWindowBuilder::new(
+           app,
+           "main",
+           WebviewUrl::App(format!("index.html?chrome={chrome_mode}").into()),
+       )
+       .title("Kitchen Sink")
+       .inner_size(1280.0, 800.0)
+       .decorations(decorations)
+       .transparent(transparent)
+       .build()?;
+       Ok(())
+   })
+   ```
+
+   On first run (no stored preference), the app opens in `custom` chrome mode.
 
 4. **Plugin registration**
    `src-tauri/src/lib.rs`:
@@ -120,8 +134,9 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
    ```tsx
    import { bootstrap, ThemeProvider, MenuSchemaProvider } from "@native-ui/react";
 
+   // The Rust setup hook sets ?chrome=... based on the stored preference (default: "custom").
    const params = new URLSearchParams(location.search);
-   const chrome = (params.get("chrome") ?? "native") as "native" | "custom";
+   const chrome = (params.get("chrome") ?? "custom") as "native" | "custom";
 
    await bootstrap({ chrome });
 
@@ -157,6 +172,36 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 
    Use **TanStack Router** for routing. Why: it's the canonical Tauri kitchen-sink router (per the project prompt's tooling) and supports nested layouts cleanly.
 
+6a. **Chrome mode selector and restart commands**
+
+    Add two Rust commands to `src-tauri/src/lib.rs` and register them:
+
+    ```rust
+    #[tauri::command]
+    fn set_chrome_mode(app: AppHandle, mode: String) -> Result<(), String> {
+        let store = app.store("settings.json").map_err(|e| e.to_string())?;
+        store.set("chrome_mode", mode);
+        store.save().map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    fn restart_app(app: AppHandle) {
+        app.restart();
+    }
+    ```
+
+    Wire them in the builder:
+    ```rust
+    .invoke_handler(tauri::generate_handler![set_chrome_mode, restart_app])
+    ```
+
+    Add `src/components/ChromeModeSelector.tsx`:
+    - Reads current mode via `useChromeMode()` from `@native-ui/react`.
+    - Renders a mode badge (`custom` or `native`) and a "Switch to [other mode] chrome" button.
+    - On click: calls `invoke("set_chrome_mode", { mode: otherMode })`, then triggers a Toast: *"Restart required to apply."* with a **"Restart Now"** action button that calls `invoke("restart_app")`.
+
+    Render `<ChromeModeSelector>` in both `Home.tsx` (Section A, Chrome Modes card) and `ChromeModes.tsx`.
+
 7. **Pages content**
 
    **Home.tsx** — Two sections:
@@ -165,7 +210,7 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 
    *Section B — Mini App Gallery* (2–3 column grid, larger cards): Calendar, Calculator, Contacts, Music Player, NotePad. Each card shows: app name, one-line description, chrome mode badge (`native` or `custom`), key plugin chips (e.g., "tauri-plugin-sql", "tauri-plugin-notification"), and an "Open" button that is **disabled** with a "Coming in v1.0" tooltip in the MVP. The cards are present now so the `Home.tsx` structure is stable — no restructuring needed when tasks 23–27 land.
 
-   **ChromeModes.tsx** — Side-by-side text + button to "Open custom-chrome window".
+   **ChromeModes.tsx** — Current chrome mode badge, a short description of each mode's trade-offs (when to pick `native` vs `custom`), and `<ChromeModeSelector>`. Selecting a mode saves it to the store and shows the restart Toast.
 
    **Components.tsx** — Categorized showcase of every v1.0 component with live interactive demos. Four sections:
    - *Navigation:* Sidebar (with live content), Toolbar (with segmented control), Breadcrumbs
@@ -230,17 +275,19 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 
 10. **Run the app**
     `pnpm --filter kitchen-sink-react tauri dev` — confirm:
-    - Native window: OS-drawn titlebar, OS menu bar (or app menu on macOS).
-    - Custom window: HTML titlebar, traffic lights / window controls / menu bar appropriate per platform.
-    - Theme toggle (system) immediately updates colors.
-    - Accent change (system) updates accent swatches.
-    - Menu/tray actions log to console.
+    - First run: single window opens in `custom` chrome (HTML titlebar, traffic lights / caption buttons / HTML menu bar per platform).
+    - Navigate to `/chrome` → `ChromeModeSelector` shows `custom` badge.
+    - Click "Switch to native chrome" → Toast appears; click "Restart Now" → app relaunches with native OS chrome.
+    - Navigate to `/chrome` → badge shows `native`.
+    - Click "Switch to custom chrome" → restart → custom chrome restored.
+    - On each mode: theme toggle (system) updates colors within 100ms, accent change updates swatches, menu/tray actions log to console.
 
 11. **Update menu schema**
     Add to `menu/schema.ts`:
     - `File > Open Mini App >` submenu with items for each of the five mini apps. In MVP these items log "Coming in v1.0" to the console; they'll be wired to `WebviewWindow` in tasks 23–27.
     - `Help > Check for Updates…` wired to `@tauri-apps/plugin-updater`'s `check()` method. Show a dialog with the update status; in dev mode it logs "No update endpoint configured".
     - `Help > Third-party Plugins…` navigates to `/third-party`.
+    - No `Window → Open Custom Chrome…` item — chrome switching is handled by `<ChromeModeSelector>` on the `/chrome` page (see step 6a).
 
 12. **Mini-app placeholder window configs**
     Add five entries with `create: false` to `src-tauri/tauri.conf.json`'s `app.windows` array:
@@ -255,14 +302,13 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 
 ## Acceptance criteria
 
-- [ ] `pnpm --filter kitchen-sink-react tauri dev` opens the app on all three OSes.
-- [ ] Both chrome modes render correctly:
-  - macOS native: traffic lights at default position, menu bar at top of screen.
-  - macOS custom: traffic lights at (19, 24), menu bar at top of screen, no HTML menu bar in the window.
-  - Win 11 native: standard caption buttons, snap zones work.
-  - Win 11 custom: HTML caption buttons + HTML menu bar in the window, snap zones work via [task 14](./14-windows-snap-layouts.md).
-  - Linux GNOME native: GTK header bar.
-  - Linux GNOME custom: scaffold-level rendering (best-effort — see [05-platform-linux.md](../design/05-platform-linux.md)).
+- [ ] `pnpm --filter kitchen-sink-react tauri dev` opens a single window on all three OSes.
+- [ ] First run (no stored preference) opens in `custom` chrome mode.
+- [ ] `ChromeModeSelector` on `/chrome` shows the correct current mode badge.
+- [ ] Switching mode and clicking "Restart Now" relaunches the app in the selected mode.
+- [ ] After restart with `native`: macOS shows OS traffic lights at default position and global menu bar; Win 11 shows standard caption buttons with working snap zones; Linux GNOME shows GTK header bar.
+- [ ] After restart with `custom`: macOS shows HTML titlebar with traffic lights at (19, 24), no HTML menu bar in the window; Win 11 shows HTML caption buttons + HTML menu bar in the window, snap zones work via [task 14](./14-windows-snap-layouts.md); Linux GNOME shows scaffold-level rendering (best-effort — see [05-platform-linux.md](../design/05-platform-linux.md)).
+- [ ] Stored chrome mode preference survives `tauri dev` restart (reads from store on next launch).
 - [ ] Theme system changes (light↔dark) are reflected within 100ms.
 - [ ] Accent system changes are reflected within 100ms.
 - [ ] Menu changes apply through the reconciler (no flicker, no recreate).
@@ -286,5 +332,5 @@ Build `examples/kitchen-sink-react`: a real Tauri app that exercises every plugi
 ## Notes
 
 - The kitchen-sink is the **canonical visual-regression target**. Routes like `/states/titlebar`, `/states/menu`, `/states/icons` give Lost Pixel stable per-component baselines.
-- The two-window pattern is deliberate: the alternative — one window with a runtime `chrome` toggle — would violate the [two-chrome-mode contract](../design/06-chrome-modes.md#contract). The mode is decided at app boot.
+- The relaunch pattern is deliberate and still honors the contract: the mode is decided once at app boot. The user is choosing which mode to *boot into next time*. A runtime chrome toggle (calling `set_decorations()` mid-session) would violate the contract; a relaunch does not. `tauri-plugin-store` persists the preference; `app.restart()` is the mechanism. See [06-chrome-modes.md § Mode selection UX](../design/06-chrome-modes.md#mode-selection-ux-for-multi-mode-apps).
 - Use TanStack Router (per project prompt) — its file-based router maps cleanly to `/chrome`, `/menu`, etc.

@@ -83,6 +83,21 @@ Pick this if the app:
 
 The default is `'native'` because the maintenance and pitfall surface of `'custom'` is genuinely larger. Apps should choose `'custom'` only when the value is concrete.
 
+## Mode selection UX for multi-mode apps
+
+Apps that want to let users choose their chrome mode should use a **persist-and-relaunch** pattern, not a runtime toggle. The mode is decided once at app boot — but "app boot" can be informed by a stored user preference.
+
+Recommended flow:
+
+1. On first run, default to whichever mode the app prefers (document the default clearly).
+2. Store the user's mode preference (e.g., via `tauri-plugin-store`).
+3. On the next launch, read the preference in the Rust `.setup()` hook and call `WebviewWindowBuilder` with the correct `decorations` and `transparent` flags, passing the mode via URL query param (e.g., `?chrome=custom`) so `bootstrap()` reads it as usual.
+4. Show a "Restart required" toast when the user picks a new mode; provide a "Restart Now" button that calls `app.restart()`.
+
+Do **not** call `window.set_decorations()` at runtime to switch modes — this produces a visible chrome transition and can leave the HWND subclass (Windows) or `NSWindowDelegate` (macOS) in an inconsistent state.
+
+The kitchen-sink example demonstrates this pattern — it defaults to `custom` chrome and uses `<ChromeModeSelector>` on the `/chrome` page. See [task 19](../tasks/19-kitchen-sink-example.md).
+
 ## What `chrome.applyTitleBar` does in each mode
 
 | Platform | `'native'` mode                                       | `'custom'` mode                                                              |
