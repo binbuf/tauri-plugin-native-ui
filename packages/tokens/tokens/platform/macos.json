@@ -1,0 +1,17 @@
+{
+  "platform-macos": {
+    "window": {
+      "radius": { "$value": "10px", "$type": "dimension" }
+    },
+    "font": {
+      "sans": { "$value": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", system-ui, sans-serif" },
+      "mono": { "$value": "\"SF Mono\", ui-monospace, \"Menlo\", \"Monaco\", monospace" }
+    },
+    "accent": {
+      "r": { "$value": "0" },
+      "g": { "$value": "122" },
+      "b": { "$value": "255" },
+      "a": { "$value": "1" }
+    }
+  }
+}

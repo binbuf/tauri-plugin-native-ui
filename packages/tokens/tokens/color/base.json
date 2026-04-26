@@ -1,0 +1,24 @@
+{
+  "color": {
+    "gray": {
+      "100": { "$value": "#f7f7f8", "$type": "color" },
+      "200": { "$value": "#ececef", "$type": "color" },
+      "300": { "$value": "#d3d3d8", "$type": "color" },
+      "400": { "$value": "#aeaeb6", "$type": "color" },
+      "500": { "$value": "#8a8a91", "$type": "color" },
+      "600": { "$value": "#6b6b72", "$type": "color" },
+      "700": { "$value": "#4d4d52", "$type": "color" },
+      "800": { "$value": "#2f2f33", "$type": "color" },
+      "900": { "$value": "#1c1c1e", "$type": "color" }
+    },
+    "alpha": {
+      "5":  { "$value": "rgba(0, 0, 0, 0.05)", "$type": "color" },
+      "10": { "$value": "rgba(0, 0, 0, 0.10)", "$type": "color" },
+      "20": { "$value": "rgba(0, 0, 0, 0.20)", "$type": "color" },
+      "40": { "$value": "rgba(0, 0, 0, 0.40)", "$type": "color" },
+      "60": { "$value": "rgba(0, 0, 0, 0.60)", "$type": "color" },
+      "80": { "$value": "rgba(0, 0, 0, 0.80)", "$type": "color" },
+      "95": { "$value": "rgba(0, 0, 0, 0.95)", "$type": "color" }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@native-ui/_internal-rust-crate",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Proxy package.json so Changesets can manage the version of the tauri-plugin-native-ui Rust crate alongside the JS packages. Never published — see docs/design/13-distribution.md#polyglot-version-sync."
+}

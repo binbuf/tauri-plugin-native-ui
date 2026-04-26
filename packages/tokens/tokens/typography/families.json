@@ -1,0 +1,6 @@
+{
+  "font": {
+    "sans": { "$value": "system-ui, -apple-system, \"Segoe UI Variable Text\", \"Segoe UI\", \"Inter Variable\", sans-serif" },
+    "mono": { "$value": "ui-monospace, \"SF Mono\", \"Cascadia Mono\", \"Source Code Pro\", \"Menlo\", monospace" }
+  }
+}

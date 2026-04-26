@@ -1,0 +1,20 @@
+{
+  "platform-linux-adwaita": {
+    "window": {
+      "radius": { "$value": "12px", "$type": "dimension" }
+    },
+    "font": {
+      "sans": { "$value": "\"Cantarell\", \"Inter Variable\", \"Noto Sans\", system-ui, sans-serif" },
+      "mono": { "$value": "\"Source Code Pro\", \"DejaVu Sans Mono\", ui-monospace, monospace" }
+    },
+    "accent": {
+      "r": { "$value": "53" },
+      "g": { "$value": "132" },
+      "b": { "$value": "228" },
+      "a": { "$value": "1" }
+    },
+    "dim": {
+      "opacity": { "$value": "0.55" }
+    }
+  }
+}

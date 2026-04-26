@@ -1,0 +1,8 @@
+{
+  "ease": {
+    "decelerate": { "$value": "cubic-bezier(0.1, 0.9, 0.2, 1)" },
+    "accelerate": { "$value": "cubic-bezier(0.7, 0, 1, 0.5)" },
+    "standard":   { "$value": "cubic-bezier(0.33, 0, 0.67, 1)" },
+    "spring":     { "$value": "cubic-bezier(0.16, 1, 0.3, 1)" }
+  }
+}

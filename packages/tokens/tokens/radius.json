@@ -1,0 +1,11 @@
+{
+  "radius": {
+    "sm": { "$value": "4px",  "$type": "dimension" },
+    "md": { "$value": "6px",  "$type": "dimension" },
+    "lg": { "$value": "10px", "$type": "dimension" },
+    "xl": { "$value": "16px", "$type": "dimension" }
+  },
+  "window": {
+    "radius": { "$value": "10px", "$type": "dimension" }
+  }
+}

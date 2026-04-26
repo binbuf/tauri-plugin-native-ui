@@ -1,0 +1,17 @@
+{
+  "platform-windows": {
+    "window": {
+      "radius": { "$value": "8px", "$type": "dimension" }
+    },
+    "font": {
+      "sans": { "$value": "\"Segoe UI Variable Text\", \"Segoe UI\", \"Inter Variable\", system-ui, sans-serif" },
+      "mono": { "$value": "\"Cascadia Mono\", \"Cascadia Code\", \"Consolas\", ui-monospace, monospace" }
+    },
+    "accent": {
+      "r": { "$value": "0" },
+      "g": { "$value": "120" },
+      "b": { "$value": "212" },
+      "a": { "$value": "1" }
+    }
+  }
+}

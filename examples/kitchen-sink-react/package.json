@@ -1,0 +1,6 @@
+{
+  "name": "kitchen-sink-react",
+  "private": true,
+  "type": "module",
+  "description": "Kitchen-sink demo Tauri app exercising the entire @native-ui surface. Real Tauri scaffolding lands in task 19."
+}

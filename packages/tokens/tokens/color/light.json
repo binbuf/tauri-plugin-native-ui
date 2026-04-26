@@ -1,0 +1,19 @@
+{
+  "scheme": {
+    "light": {
+      "color": {
+        "bg":           { "$value": "#ffffff", "$type": "color" },
+        "fg":           { "$value": "#1c1c1e", "$type": "color" },
+        "muted":        { "$value": "#4d4d52", "$type": "color" },
+        "border":       { "$value": "#d3d3d8", "$type": "color" },
+        "hairline":     { "$value": "rgba(0, 0, 0, 0.10)", "$type": "color" },
+        "card-bg":      { "$value": "#f7f7f8", "$type": "color" },
+        "headerbar-bg": { "$value": "#ececef", "$type": "color" },
+        "sidebar-bg":   { "$value": "#f7f7f8", "$type": "color" }
+      },
+      "window": {
+        "bg":           { "$value": "#ffffff", "$type": "color" }
+      }
+    }
+  }
+}

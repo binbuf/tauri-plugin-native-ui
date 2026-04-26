@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: foundation
 depends-on: ["01"]
 implements:

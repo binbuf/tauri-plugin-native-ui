@@ -1,0 +1,25 @@
+{
+  "name": "@native-ui/tauri",
+  "version": "0.0.0",
+  "description": "Framework-agnostic invoke() wrappers and event-subscription helpers for tauri-plugin-native-ui.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binbuf/tauri-plugin-native-ui.git",
+    "directory": "packages/tauri-bindings"
+  },
+  "peerDependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "sideEffects": false
+}

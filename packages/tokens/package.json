@@ -1,0 +1,55 @@
+{
+  "name": "@native-ui/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens (CSS variables + TypeScript token objects) for @native-ui/*. Generated from W3C DTCG JSON via Style Dictionary.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/js/tokens.d.ts",
+      "import": "./dist/js/tokens.js",
+      "default": "./dist/js/tokens.js"
+    },
+    "./css": "./dist/css/index.css",
+    "./css/raw": "./dist/css/tokens.css",
+    "./css/scheme": "./dist/css/scheme.css",
+    "./css/scheme-light": "./dist/css/scheme-light.css",
+    "./css/scheme-dark": "./dist/css/scheme-dark.css",
+    "./css/accent-derived": "./dist/css/accent-derived.css",
+    "./css/reduced-motion": "./dist/css/reduced-motion.css",
+    "./css/platform-macos": "./dist/css/platform-macos.css",
+    "./css/platform-windows": "./dist/css/platform-windows.css",
+    "./css/platform-linux-adwaita": "./dist/css/platform-linux-adwaita.css"
+  },
+  "files": [
+    "dist",
+    "tokens",
+    "formats",
+    "build.config.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binbuf/tauri-plugin-native-ui.git",
+    "directory": "packages/tokens"
+  },
+  "sideEffects": [
+    "./dist/css/*.css"
+  ],
+  "scripts": {
+    "build": "tsx build.config.ts && tsx scripts/check-contrast.ts",
+    "build:tokens": "tsx build.config.ts",
+    "check:contrast": "tsx scripts/check-contrast.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "style-dictionary": "^4.2.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2",
+    "vitest": "^2.1.4"
+  }
+}

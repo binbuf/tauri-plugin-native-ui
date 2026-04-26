@@ -1,0 +1,25 @@
+{
+  "name": "@native-ui/icons",
+  "version": "0.0.0",
+  "description": "Bundled icon registry (Lucide, Fluent UI System Icons, Phosphor) and runtime-resolution helpers for @native-ui.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binbuf/tauri-plugin-native-ui.git",
+    "directory": "packages/icons"
+  },
+  "peerDependencies": {
+    "react": "^18.3 || ^19"
+  },
+  "sideEffects": false
+}

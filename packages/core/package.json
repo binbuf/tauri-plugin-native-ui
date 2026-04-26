@@ -1,0 +1,22 @@
+{
+  "name": "@native-ui/core",
+  "version": "0.0.0",
+  "description": "Reserved for v1.0 Zag.js state machines for shared component behavior. Empty in MVP.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binbuf/tauri-plugin-native-ui.git",
+    "directory": "packages/core"
+  },
+  "sideEffects": false
+}
