@@ -1,0 +1,28 @@
+---
+title: Windows
+description: Platform notes for Windows — Snap Layouts, Mica, caption-button hover, custom-frame extends.
+---
+
+## Snap Layouts hit-testing
+
+In custom chrome the plugin installs a `WM_NCHITTEST` subclass on the
+Win32 HWND so the maximize button reports `HTMAXBUTTON`, which is what
+Win 11's shell uses to surface the Snap Layouts flyout.
+
+## Caption-button hover
+
+The plugin runs a small state machine off `WM_NCMOUSEMOVE` /
+`TrackMouseEvent` so the hover/active backgrounds match the OS
+`accent` color and the disabled state matches the inactive frame.
+
+## Mica / Mica Alt / Acrylic
+
+`SystemBackdropType` selection happens in the plugin via the DWMWA
+attribute API, with a fallback for Win 10 (no Mica — uses
+`tokens.color.window.background`).
+
+## Reference
+
+- [docs/design/04-platform-windows.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/04-platform-windows.md)
+- [docs/tasks/10-titlebar-windows.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/10-titlebar-windows.md)
+- [docs/tasks/14-windows-caption-buttons.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/14-windows-caption-buttons.md)

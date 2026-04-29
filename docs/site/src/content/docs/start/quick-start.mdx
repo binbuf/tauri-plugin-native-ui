@@ -1,0 +1,73 @@
+---
+title: Quick start
+description: Wire tauri-plugin-native-ui into a Tauri 2 + React app.
+---
+
+This guide assumes you already have a Tauri 2 + React app and that you
+have run the [install](/start/install/) steps.
+
+## 1. Register the plugin
+
+```rust
+// src-tauri/src/lib.rs
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_native_ui::init())
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+## 2. Add the plugin permissions
+
+In `src-tauri/capabilities/default.json` add the plugin's default
+permissions:
+
+```json
+{
+  "permissions": ["native-ui:default"]
+}
+```
+
+## 3. Bootstrap on the JS side
+
+```tsx
+// src/main.tsx
+import { bootstrap } from "@native-ui/react";
+import "@native-ui/tokens/css";
+
+import App from "./App";
+
+await bootstrap();
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+`bootstrap()` reads the host platform, applies the matching token skin
+(macOS, Windows, Linux Adwaita), and subscribes to OS-level signals
+(theme, accent, contrast, reduced motion).
+
+## 4. Use platform / theme hooks
+
+```tsx
+import { usePlatform, useTheme } from "@native-ui/react";
+
+export function App() {
+  const { os, chromeMode } = usePlatform();
+  const { mode, accent } = useTheme();
+  return (
+    <main>
+      <p>Running on {os} ({chromeMode} chrome)</p>
+      <p>Theme: {mode}, accent: {accent}</p>
+    </main>
+  );
+}
+```
+
+## Where to next
+
+- [Chrome modes](/chrome/modes/) — native vs custom chrome and when to
+  pick which.
+- [Theming → tokens](/theming/tokens/) — the CSS variable surface.
+- [Menu & tray](/menu-and-tray/menu/) — declarative `MenuSchema` and
+  `TraySchema`.

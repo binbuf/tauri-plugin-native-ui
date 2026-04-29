@@ -1,0 +1,54 @@
+---
+title: tauri-plugin-native-ui
+description: OS-flavored shadcn for Tauri 2 — native window chrome, declarative menus and tray, plus a tokens-driven design system with a React 18.3+/19 adapter.
+template: splash
+hero:
+  tagline: Native window chrome, menus, tray, and theming for Tauri 2 — with a tokens-driven design system that picks up the OS skin automatically.
+  actions:
+    - text: Quick start
+      link: /start/quick-start/
+      icon: right-arrow
+      variant: primary
+    - text: GitHub
+      link: https://github.com/binbuf/tauri-plugin-native-ui
+      icon: external
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Why
+
+Tauri 2 ships a great window primitive but leaves the *chrome* to you —
+titlebar height, traffic lights, vibrancy on macOS, Mica on Windows, Snap
+Layouts hit-testing, the Win 11 caption-button hover state machine,
+declarative menus and tray, and the design tokens that hold it all
+together. `tauri-plugin-native-ui` fills that gap.
+
+<CardGrid>
+  <Card title="Two chrome modes" icon="setting">
+    Ship the **native** OS chrome by default, or opt into a **custom**
+    HTML chrome with frameless windows and shadcn-style components — both
+    drive the same `MenuSchema` / `TraySchema` / theming pipeline.
+  </Card>
+  <Card title="Tokens, not skins" icon="puzzle">
+    `@native-ui/tokens` exposes a CSS variable surface and matching
+    TypeScript objects. The OS skin (macOS, Windows, Linux Adwaita) is
+    selected automatically; you write your app once.
+  </Card>
+  <Card title="Polyglot release" icon="rocket">
+    `@native-ui/*` on npm and `tauri-plugin-native-ui` on crates.io ship
+    at the same version on every release — Changesets + a small sync
+    script keep them locked.
+  </Card>
+  <Card title="Pre-built React adapter" icon="seti:react">
+    `@native-ui/react` provides a `bootstrap()` function, platform/theme
+    hooks, and the custom-chrome components. Works with React 18.3+ and
+    React 19.
+  </Card>
+</CardGrid>
+
+## Status
+
+`v0.x` — chrome-only MVP. macOS and Windows are full; Linux Adwaita is
+scaffolded (see [Platform notes — Linux](/platform/linux/)). v0.x does
+**not** strictly follow semver: minor bumps may include small breaks.

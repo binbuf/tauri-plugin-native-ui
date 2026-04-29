@@ -2,14 +2,20 @@
   "scheme": {
     "dark": {
       "color": {
-        "bg":           { "$value": "#1c1c1e", "$type": "color" },
-        "fg":           { "$value": "#ffffff", "$type": "color" },
-        "muted":        { "$value": "#aeaeb6", "$type": "color" },
-        "border":       { "$value": "#3a3a3f", "$type": "color" },
-        "hairline":     { "$value": "rgba(255, 255, 255, 0.12)", "$type": "color" },
-        "card-bg":      { "$value": "#2a2a2d", "$type": "color" },
-        "headerbar-bg": { "$value": "#2f2f33", "$type": "color" },
-        "sidebar-bg":   { "$value": "#252528", "$type": "color" }
+        "bg":              { "$value": "#1c1c1e", "$type": "color" },
+        "fg":              { "$value": "#ffffff", "$type": "color" },
+        "muted":           { "$value": "#aeaeb6", "$type": "color" },
+        "fg-muted":        { "$value": "#aeaeb6", "$type": "color" },
+        "border":          { "$value": "#3a3a3f", "$type": "color" },
+        "hairline":        { "$value": "rgba(255, 255, 255, 0.12)", "$type": "color" },
+        "card-bg":         { "$value": "#2a2a2d", "$type": "color" },
+        "card-bg-hover":   { "$value": "#34343a", "$type": "color" },
+        "headerbar-bg":    { "$value": "#2f2f33", "$type": "color" },
+        "sidebar-bg":      { "$value": "#252528", "$type": "color" },
+        "surface-overlay": { "$value": "#2a2a2d", "$type": "color" },
+        "subtle-hover":    { "$value": "rgba(255, 255, 255, 0.10)", "$type": "color" },
+        "subtle-active":   { "$value": "rgba(255, 255, 255, 0.18)", "$type": "color" },
+        "accent-fg":       { "$value": "#ffffff", "$type": "color" }
       },
       "window": {
         "bg":           { "$value": "#1c1c1e", "$type": "color" }

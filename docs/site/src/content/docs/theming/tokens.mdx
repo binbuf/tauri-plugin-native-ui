@@ -1,0 +1,23 @@
+---
+title: Tokens
+description: The CSS variable surface and matching TypeScript objects exported by @native-ui/tokens.
+---
+
+`@native-ui/tokens` exports a tokens-driven design surface:
+
+- **CSS:** `@native-ui/tokens/css` — a single import that registers the
+  CSS custom properties on `:root` and the per-skin overrides on
+  `[data-platform-skin="…"]`.
+- **TypeScript:** `@native-ui/tokens` — strongly-typed token objects
+  for use in JS-rendered values (e.g. inline canvas colors).
+
+Tokens cover: window backgrounds, surface colors, elevation, text,
+border, accent, focus ring, control surfaces, motion durations, font
+families, type scale.
+
+## Reference
+
+Full reference forthcoming. Until then:
+
+- [docs/design/08-tokens.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/08-tokens.md)
+- [docs/tasks/06-tokens-package.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/06-tokens-package.md)

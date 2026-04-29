@@ -1,0 +1,31 @@
+---
+title: Tray
+description: Declarative TraySchema reconciled into the OS tray / status bar / system tray.
+---
+
+`TraySchema` is the declarative counterpart to `MenuSchema`, scoped to
+the OS tray (macOS status bar, Windows system tray, Linux StatusNotifier).
+
+```ts
+import { setTray } from "@native-ui/tauri";
+
+await setTray({
+  iconName: "app-16",
+  tooltip: "MyApp",
+  menu: {
+    items: [
+      { id: "show", label: "Show window" },
+      { type: "separator" },
+      { role: "quit" },
+    ],
+  },
+});
+```
+
+`iconName` resolves against the bundled tray-icon registry (when the
+crate is built with the `tray-icons` Cargo feature). Apps without that
+feature must provide raw RGBA via `iconRgba` instead.
+
+## Reference
+
+- [docs/design/07-tray.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/07-tray.md)

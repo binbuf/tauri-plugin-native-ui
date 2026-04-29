@@ -1,0 +1,63 @@
+---
+title: Install
+description: Install the @native-ui/* packages and the tauri-plugin-native-ui Rust crate.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Prerequisites
+
+- A working Tauri 2 project. If you do not have one yet, see the
+  [Tauri 2 quick start](https://v2.tauri.app/start/) and come back here.
+- Node.js ≥ 20 and pnpm ≥ 9 (npm and Yarn also work; the examples use
+  pnpm).
+- Rust stable.
+
+## Add the npm packages
+
+<Tabs>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm add @native-ui/react @native-ui/tauri @native-ui/tokens
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```bash
+    npm install @native-ui/react @native-ui/tauri @native-ui/tokens
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```bash
+    yarn add @native-ui/react @native-ui/tauri @native-ui/tokens
+    ```
+  </TabItem>
+</Tabs>
+
+## Add the Rust crate
+
+```bash
+cargo add tauri-plugin-native-ui --manifest-path src-tauri/Cargo.toml
+```
+
+The npm packages and the crate ship at the **same version** on every
+release. If you upgrade one, upgrade the other to the matching version.
+
+## Optional features
+
+The Rust crate has two opt-in Cargo features:
+
+- `macos-private-api` — enables features that depend on
+  `tauri/macos-private-api`. **Apps with this enabled are not eligible
+  for the Mac App Store.** See
+  [Platform notes — macOS](/platform/macos/).
+- `tray-icons` — bakes the bundled tray-icon PNGs (`app-16.png`,
+  `app-32.png`, `notification-active-{16,32}.png`, …) into the binary
+  via `include_bytes!` so `TraySchema.iconName` resolves without IPC.
+
+```toml
+# src-tauri/Cargo.toml
+[dependencies]
+tauri-plugin-native-ui = { version = "0.1", features = ["tray-icons"] }
+```
+
+Continue to the [quick start](/start/quick-start/).

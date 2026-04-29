@@ -1,0 +1,21 @@
+---
+title: Backdrop
+description: macOS vibrancy, Windows Mica / Acrylic, and the cross-platform fallback.
+---
+
+The backdrop surface configures translucent window backdrops:
+
+- **macOS:** vibrancy materials (`sidebar`, `menu`, `popover`,
+  `headerView`, `windowBackground`, …) via
+  [`window-vibrancy`](https://crates.io/crates/window-vibrancy).
+- **Windows 11:** Mica, Mica Alt, Acrylic via
+  [`SystemBackdropType`](https://learn.microsoft.com/windows/apps/design/style/mica).
+- **Linux / fallback:** opaque `tokens.color.window.background`.
+
+## Reference
+
+Full per-platform reference and recipes will land in this site as part
+of the v0.1 documentation pass. Until then, see:
+
+- [docs/design/03-platform-macos.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/03-platform-macos.md)
+- [docs/design/04-platform-windows.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/04-platform-windows.md)

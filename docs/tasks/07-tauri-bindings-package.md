@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 phase: js-bindings
 depends-on: ["06"]
 implements:

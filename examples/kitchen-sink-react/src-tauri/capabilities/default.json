@@ -1,0 +1,28 @@
+{
+  "$schema": "../gen/schemas/windows-schema.json",
+  "identifier": "default",
+  "description": "Kitchen-sink default capabilities",
+  "windows": ["main", "mini-*"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-unminimize",
+    "core:window:allow-maximize",
+    "core:window:allow-unmaximize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:webview:allow-create-webview-window",
+    "native-ui:default",
+    "native-ui:allow-chrome",
+    "native-ui:allow-menu-mutate",
+    "native-ui:allow-tray-mutate",
+    "store:default",
+    "notification:default",
+    "dialog:default",
+    "dialog:allow-ask",
+    "window-state:default"
+  ]
+}

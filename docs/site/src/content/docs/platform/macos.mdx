@@ -1,0 +1,23 @@
+---
+title: macOS
+description: Platform notes for macOS — vibrancy, traffic-light delegate, App Store eligibility, and the macos-private-api Cargo feature.
+---
+
+## Cargo feature: `macos-private-api`
+
+Forwards to `tauri/macos-private-api`. Required for full vibrancy
+control. Apps that enable this feature **must also** set
+`macOSPrivateApi: true` in `tauri.conf.json`. Apps with this enabled are
+**not eligible for the Mac App Store**.
+
+## Traffic-light delegate
+
+The plugin attaches an `NSWindowDelegate` that repositions the traffic
+lights to match `TrafficLightInsets` on every layout pass — including
+the fullscreen-enter / fullscreen-exit transition where the OS resets
+their position.
+
+## Reference
+
+- [docs/design/03-platform-macos.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/03-platform-macos.md)
+- [docs/tasks/12-macos-traffic-light-delegate.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/12-macos-traffic-light-delegate.md)

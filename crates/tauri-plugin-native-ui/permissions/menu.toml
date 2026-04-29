@@ -1,0 +1,21 @@
+"$schema" = "schemas/schema.json"
+
+# Menu-mutation permission set. See docs/design/07-menu-and-tray.md and
+# tasks 15 / 22.
+
+[[permission]]
+identifier = "allow-menu-readonly"
+description = "Listen to native-ui://menu-action events. No menu mutation."
+commands.allow = []
+
+[[permission]]
+identifier = "allow-menu-mutate"
+description = """
+Mutate the application menu via menu_apply_declarative. On Linux with a live
+com.canonical.AppMenu.Registrar host (KDE Global Menu plasmoid, XFCE
+xfce4-appmenu-plugin, …) the schema is registered via the freedesktop
+dbusmenu protocol on the session bus and rendered by the DE; on macOS /
+Windows / Linux without a Registrar the in-process tauri::menu::Menu is
+diffed and patched in place.
+"""
+commands.allow = ["menu_apply_declarative"]

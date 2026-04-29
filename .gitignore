@@ -24,13 +24,17 @@ dist/
 # Test artifacts
 __screenshots__/
 lost-pixel/current/
+lost-pixel/difference/
 /examples/*/playwright-report/
 /examples/*/test-results/
 
-# Changeset temp files
+# Changeset temp files. Tracked exceptions: README, config, and the
+# initial v0.1.0 release changeset (committed so the first publish can
+# be reviewed before merging).
 .changeset/*.md
 !.changeset/config.json
 !.changeset/README.md
+!.changeset/initial-v0-1-0-release.md
 
 # OS
 .DS_Store
@@ -42,3 +46,8 @@ Thumbs.db
 *.user
 
 .devbot/
+
+# Astro / Starlight build outputs and TypeDoc-generated API reference.
+docs/site/.astro/
+docs/site/dist/
+docs/site/src/content/docs/api/

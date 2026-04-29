@@ -1,3 +1,9 @@
 packages:
   - "packages/*"
   - "examples/*"
+  # Proxy package.json for the Rust crate so Changesets can manage its
+  # version alongside the @native-ui/* JS packages. See
+  # crates/tauri-plugin-native-ui/package.json + scripts/sync-versions.ts.
+  - "crates/tauri-plugin-native-ui"
+  # Starlight docs site (created in task 21).
+  - "docs/site"

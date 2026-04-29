@@ -181,6 +181,9 @@ await sd.buildAllPlatforms();
 //   - scheme.css: aggregates light + dark
 //   - reduced-motion.css: collapses durations under @media query
 //   - accent-derived.css: rgba composition that must reference channel vars
+//   - backdrop-fallback.css: CSS `backdrop-filter` approximations for the
+//     `chrome.applyBackdrop` `applied: 'css-fallback'` path (task 11).
+//     Hand-written under `dist/css/` so a token rebuild doesn't clobber it.
 //   - index.css: top-level @import aggregator
 const cssDir = resolve(__dirname, "dist/css");
 await mkdir(cssDir, { recursive: true });
@@ -218,6 +221,66 @@ await writeFile(
     `  --${PREFIX}-accent: rgba(var(--${PREFIX}-accent-r), var(--${PREFIX}-accent-g), var(--${PREFIX}-accent-b), var(--${PREFIX}-accent-a));`,
     `  --${PREFIX}-accent-bg: rgba(var(--${PREFIX}-accent-r), var(--${PREFIX}-accent-g), var(--${PREFIX}-accent-b), 0.12);`,
     `  --${PREFIX}-accent-bg-strong: rgba(var(--${PREFIX}-accent-r), var(--${PREFIX}-accent-g), var(--${PREFIX}-accent-b), 0.24);`,
+    `  --${PREFIX}-color-accent: var(--${PREFIX}-accent);`,
+    `  --${PREFIX}-color-focus-ring: var(--${PREFIX}-accent);`,
+    "}",
+    "",
+  ].join("\n"),
+);
+
+await writeFile(
+  resolve(cssDir, "backdrop-fallback.css"),
+  [
+    "/* AUTO-GENERATED — see packages/tokens/build.config.ts */",
+    "/* CSS backdrop-filter approximations for chrome.applyBackdrop applied:'css-fallback'. */",
+    "/* The @native-ui/react adapter sets nui-backdrop-{type} on <html> to activate these. */",
+    "",
+    "html.nui-backdrop-mica body {",
+    "  background: rgba(243, 243, 243, 0.72);",
+    "  backdrop-filter: blur(40px) saturate(180%);",
+    "  -webkit-backdrop-filter: blur(40px) saturate(180%);",
+    "}",
+    "",
+    "html.nui-backdrop-acrylic body {",
+    "  background: rgba(252, 252, 252, 0.6);",
+    "  backdrop-filter: blur(24px) saturate(150%) brightness(1.05);",
+    "  -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.05);",
+    "}",
+    "",
+    "html.nui-backdrop-tabbed body {",
+    "  background: rgba(243, 243, 243, 0.82);",
+    "  backdrop-filter: blur(40px) saturate(160%);",
+    "  -webkit-backdrop-filter: blur(40px) saturate(160%);",
+    "}",
+    "",
+    "html.nui-backdrop-vibrancy body {",
+    "  background: rgba(255, 255, 255, 0.55);",
+    "  backdrop-filter: blur(20px) saturate(200%);",
+    "  -webkit-backdrop-filter: blur(20px) saturate(200%);",
+    "}",
+    "",
+    "html.nui-backdrop-liquid-glass body {",
+    "  background: rgba(255, 255, 255, 0.35);",
+    "  backdrop-filter: blur(32px) saturate(220%) brightness(1.08);",
+    "  -webkit-backdrop-filter: blur(32px) saturate(220%) brightness(1.08);",
+    "}",
+    "",
+    "@media (prefers-color-scheme: dark) {",
+    "  html.nui-backdrop-mica body {",
+    "    background: rgba(32, 32, 32, 0.72);",
+    "  }",
+    "  html.nui-backdrop-acrylic body {",
+    "    background: rgba(28, 28, 28, 0.6);",
+    "  }",
+    "  html.nui-backdrop-tabbed body {",
+    "    background: rgba(32, 32, 32, 0.82);",
+    "  }",
+    "  html.nui-backdrop-vibrancy body {",
+    "    background: rgba(30, 30, 30, 0.55);",
+    "  }",
+    "  html.nui-backdrop-liquid-glass body {",
+    "    background: rgba(20, 20, 20, 0.35);",
+    "  }",
     "}",
     "",
   ].join("\n"),
@@ -234,6 +297,7 @@ await writeFile(
     '@import "./platform-windows.css";',
     '@import "./platform-linux-adwaita.css";',
     '@import "./reduced-motion.css";',
+    '@import "./backdrop-fallback.css";',
     "",
   ].join("\n"),
 );

@@ -1,11 +1,25 @@
 ---
-status: pending
+status: completed
 phase: menu-tray
 depends-on: ["13", "15"]
 implements:
   - ../design/07-menu-and-tray.md
   - ../design/06-chrome-modes.md
 ---
+
+> Implementation note: react-aria-components 1.x does not ship a `Menubar`
+> primitive (only `Menu`, `MenuTrigger`, `SubmenuTrigger`, `Popover`). The
+> `<MenuBar>` therefore composes a custom container with `role="menubar"`
+> and one controlled `MenuTrigger` per top-level submenu. Hover-to-open
+> roving and arrow-key navigation between top-level items are wired by
+> `<MenuBar>` itself; everything below the trigger (popover positioning,
+> safety triangle, type-ahead, ArrowDown-to-open, nested submenu hover
+> delay) is delegated to react-aria-components.
+>
+> The JS-side menu types and `menuApplyDeclarative` invocation that this
+> task imports were front-loaded into `packages/tauri-bindings/src/menu.ts`
+> here (task 15 step 7). The Rust reconciler that satisfies that IPC call
+> still lands in task 15.
 
 # 16 — Custom-chrome menu bar (Win/Linux)
 

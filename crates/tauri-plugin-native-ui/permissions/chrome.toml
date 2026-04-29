@@ -1,0 +1,26 @@
+"$schema" = "schemas/schema.json"
+
+# Chrome-mutation permission set. Populated by tasks 09–14 (titlebar, backdrop,
+# Snap Layouts caption-button rects). See
+# docs/design/02-rust-plugin.md#permissions and docs/design/06-chrome-modes.md.
+
+[[permission]]
+identifier = "allow-chrome"
+description = """
+Permits the plugin to mutate native window chrome: title-bar style/inset,
+backdrop type, and (Win 11) caption-button rects for Snap Layouts.
+
+`chrome.applyBackdrop` with type 'vibrancy' or 'liquid-glass' on macOS
+requires the host crate's `tauri` feature `macos-private-api` AND
+`tauri.conf.json` `macOSPrivateApi: true`. Apps with `macOSPrivateApi: true`
+are NOT eligible for the Mac App Store.
+
+Note: `chrome_apply_backdrop` and `chrome_set_caption_button_rects` land in
+later tasks (11, 14); their commands are listed here so consumer capability
+files don't need to change when those tasks ship.
+"""
+commands.allow = [
+  "chrome_apply_titlebar",
+  "chrome_apply_backdrop",
+  "chrome_set_caption_button_rects",
+]

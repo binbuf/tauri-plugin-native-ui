@@ -1,0 +1,137 @@
+/* Custom-chrome skin. Loaded with `import "@native-ui/react/chrome.css"`.
+ * Token references (--nui-color-*, --nui-duration-*, --nui-ease-*) come from
+ * @native-ui/tokens; this file only defines layout + caption-button visuals. */
+
+@import "./menubar.css";
+
+.nui-titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--nui-titlebar-height, 38px);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.nui-titlebar--macos    { --nui-titlebar-height: 38px; }
+.nui-titlebar--windows  { --nui-titlebar-height: 32px; }
+.nui-titlebar--linux    { --nui-titlebar-height: 46px; }
+
+.nui-drag-region {
+  position: absolute;
+  inset: 0;
+  -webkit-app-region: drag;
+  /* Issue #9901 workaround — keep `pointer-events: auto` so WebView2 hit-tests
+   * the drag region; children sit in a stacking context above. */
+  pointer-events: auto;
+}
+
+.nui-titlebar__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+}
+
+.nui-titlebar__slot {
+  display: flex;
+  align-items: center;
+}
+.nui-titlebar__slot--left   { justify-content: flex-start; }
+.nui-titlebar__slot--center { justify-content: center; flex: 1; }
+.nui-titlebar__slot--right  { justify-content: flex-end; margin-left: auto; }
+
+/* Window controls (Win / Linux non-KDE). */
+.nui-window-controls {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+.nui-window-controls[data-platform="windows"] .nui-caption-button {
+  width: 46px;
+  height: 32px;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--nui-color-fg, currentColor);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: default;
+  transition: background-color var(--nui-duration-150, 150ms)
+    var(--nui-ease-standard, ease);
+}
+.nui-window-controls[data-platform="windows"] .nui-caption-button[data-state="hover"] {
+  background: rgba(0, 0, 0, 0.05);
+}
+.nui-window-controls[data-platform="windows"] .nui-caption-button[data-state="pressed"] {
+  background: rgba(0, 0, 0, 0.1);
+}
+.nui-window-controls[data-platform="windows"] .nui-caption-button--close[data-state="hover"] {
+  background: #c42b1c;
+  color: white;
+}
+.nui-window-controls[data-platform="windows"] .nui-caption-button--close[data-state="pressed"] {
+  background: #b8261b;
+  color: white;
+}
+
+/* Adwaita-flavored Linux skin. */
+.nui-window-controls[data-platform="linux"] .nui-caption-button {
+  width: 24px;
+  height: 24px;
+  margin: 0 4px;
+  border: none;
+  border-radius: 12px;
+  background: var(--nui-color-bg-subtle, rgba(0, 0, 0, 0.08));
+  color: var(--nui-color-fg, currentColor);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: default;
+  transition: background-color var(--nui-duration-150, 150ms)
+    var(--nui-ease-standard, ease);
+}
+.nui-window-controls[data-platform="linux"] .nui-caption-button[data-state="hover"] {
+  background: var(--nui-color-bg-emphasis, rgba(0, 0, 0, 0.16));
+}
+
+/* HTML traffic-light variant (rare). */
+.nui-traffic-lights--html {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  -webkit-app-region: no-drag;
+}
+.nui-traffic-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+.nui-traffic-light--close { background: #ff5f57; }
+.nui-traffic-light--min   { background: #febc2e; }
+.nui-traffic-light--zoom  { background: #28c840; }
+
+/* Native variant placeholder. */
+.nui-traffic-lights--native {
+  -webkit-app-region: no-drag;
+  pointer-events: none;
+}
+
+/* High-contrast / forced-colors. */
+@media (forced-colors: active) {
+  .nui-caption-button {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+  .nui-caption-button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

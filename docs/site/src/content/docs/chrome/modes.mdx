@@ -1,0 +1,67 @@
+---
+title: Chrome modes
+description: Native chrome (default) vs custom chrome (opt-in) — when to pick which.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+`tauri-plugin-native-ui` ships **two chrome modes**. They share the same
+menu / tray / theming pipeline; what changes is who paints the
+window-frame pixels.
+
+## Native chrome (default)
+
+The OS draws the titlebar, traffic lights / window controls, the menu
+bar (on macOS), and the resize borders. The plugin only configures
+window-level properties: titlebar style, vibrancy, Mica backdrop,
+accent.
+
+This is the right default for most apps. It tracks the OS perfectly,
+costs zero JS, and keeps the app "feeling native".
+
+```tsx
+import { bootstrap } from "@native-ui/react";
+
+await bootstrap(); // chrome mode resolves to "native" automatically
+```
+
+## Custom chrome (opt-in)
+
+You set `decorations: false` in `tauri.conf.json`, render the chrome in
+HTML using the components from `@native-ui/react/chrome`, and the
+plugin handles the platform-specific *behavior* (Snap Layouts on
+Windows 11, traffic lights on macOS, drag region, mnemonic activation).
+
+```tsx
+import { Titlebar, MenuBar, TrafficLights } from "@native-ui/react/chrome";
+```
+
+Pick this when you need a non-standard layout (toolbar fused into the
+titlebar, double-height titlebar, custom window controls, …) — but be
+aware that you take on the responsibility of getting the per-OS
+behavior right.
+
+<Aside type="caution" title="No third 'skin' mode">
+  The library ships **only** these two modes. There is no runtime
+  "platform skin" override that draws macOS chrome on Windows. See
+  [the design doc](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/00-overview.md)
+  for the rationale — short version: it never looks right and the
+  maintenance cost is enormous.
+</Aside>
+
+## Picking a mode
+
+Both modes can coexist in one app — you can keep a frameless splash
+window and a native main window, or vice versa.
+
+| | Native | Custom |
+|---|---|---|
+| Snap Layouts on Win 11 | OS | Plugin handles |
+| Traffic lights on macOS | OS | `<TrafficLights />` |
+| MenuBar on Windows | Optional, OS-style | `<MenuBar />` |
+| MenuBar on macOS | Always OS | n/a (always OS) |
+| Vibrancy / Mica | ✓ | ✓ |
+| Custom toolbar in titlebar | Limited | ✓ |
+
+See [titlebar](/chrome/titlebar/) and [backdrop](/chrome/backdrop/) for
+the per-mode configuration surface.

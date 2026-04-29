@@ -1,0 +1,187 @@
+/* Custom-chrome HTML menu bar (Win / Linux non-GNOME-shell). Tokens come
+ * from @native-ui/tokens; this file only covers menu-bar-specific layout. */
+
+/* ── Menubar strip ─────────────────────────────────────── */
+.nui-menubar {
+  display: flex;
+  align-items: stretch;
+  padding: 0 var(--nui-space-1, 4px);
+  height: var(--nui-titlebar-height, 32px);
+  -webkit-app-region: no-drag;
+}
+
+/* App-icon trigger (Win32-style system-menu opener). Square, sized to the
+ * titlebar height. Right-click only — uses a regular HTML <button>, not
+ * react-aria's <Button>, so we style with native pseudo-classes instead of
+ * react-aria's [data-hovered]/[data-focused] data attributes. */
+.nui-menubar__app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: var(--nui-titlebar-height, 32px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: default;
+  border-radius: var(--nui-radius-sm, 4px);
+  -webkit-app-region: no-drag;
+}
+.nui-menubar__app-icon:hover,
+.nui-menubar__app-icon:focus {
+  background: var(--nui-color-subtle-hover, rgba(0, 0, 0, 0.06));
+}
+.nui-menubar__app-icon:active,
+.nui-menubar__app-icon[aria-expanded="true"] {
+  background: var(--nui-color-subtle-active, rgba(0, 0, 0, 0.1));
+}
+.nui-menubar__app-icon:focus-visible {
+  outline: 2px solid var(--nui-color-focus-ring, currentColor);
+  outline-offset: -2px;
+}
+.nui-menubar__app-icon img,
+.nui-menubar__app-icon svg {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Top-level trigger buttons */
+.nui-menubar__item {
+  padding: 0 var(--nui-space-3, 12px);
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--nui-color-fg, currentColor);
+  font: inherit;
+  cursor: default;
+  border-radius: var(--nui-radius-sm, 4px);
+}
+.nui-menubar__item[data-hovered],
+.nui-menubar__item[data-focused] {
+  background: var(--nui-color-subtle-hover, rgba(0, 0, 0, 0.06));
+}
+.nui-menubar__item[data-pressed],
+.nui-menubar__item[aria-expanded="true"] {
+  background: var(--nui-color-subtle-active, rgba(0, 0, 0, 0.1));
+}
+.nui-menubar__item[data-focus-visible] {
+  outline: 2px solid var(--nui-color-focus-ring, currentColor);
+  outline-offset: -2px;
+}
+.nui-menubar__item[data-disabled] {
+  opacity: var(--nui-disabled-opacity, 0.5);
+  pointer-events: none;
+}
+
+/* Mnemonic underline (Windows-only) — hidden by default. */
+.nui-mnemonic {
+  text-decoration: none;
+}
+:root[data-menu-mnemonics-visible] .nui-mnemonic {
+  text-decoration: underline;
+}
+
+/* ── Popup panel ───────────────────────────────────────── */
+.nui-menu-popover {
+  outline: none;
+}
+.nui-menu-popup {
+  min-width: 180px;
+  padding: var(--nui-space-1, 4px) 0;
+  background: var(--nui-color-surface-overlay, Canvas);
+  border: 1px solid var(--nui-color-border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--nui-radius-md, 6px);
+  box-shadow: var(--nui-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.18));
+  outline: none;
+}
+
+/* ── Menu items ─────────────────────────────────────────── */
+.nui-menuitem {
+  display: flex;
+  align-items: center;
+  gap: var(--nui-space-2, 8px);
+  padding: var(--nui-space-1, 4px) var(--nui-space-3, 12px);
+  cursor: default;
+  border-radius: 0;
+  outline: none;
+}
+.nui-menuitem[data-hovered],
+.nui-menuitem[data-focused] {
+  background: var(--nui-color-accent, SelectedItem);
+  color: var(--nui-color-accent-fg, SelectedItemText);
+}
+.nui-menuitem[data-disabled] {
+  opacity: var(--nui-disabled-opacity, 0.5);
+  pointer-events: none;
+}
+
+/* Fixed-width icon/check column — items align regardless of presence. */
+.nui-menuitem__icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nui-menuitem-icon-width, 20px);
+  flex-shrink: 0;
+}
+
+.nui-menuitem__label {
+  flex: 1;
+}
+
+.nui-menuitem__accelerator {
+  color: var(--nui-color-fg-muted, GrayText);
+  font-size: var(--nui-text-sm, 0.875em);
+  margin-left: var(--nui-space-8, 32px);
+  flex-shrink: 0;
+}
+
+.nui-menuitem--submenu .nui-menuitem__arrow {
+  margin-left: auto;
+  color: var(--nui-color-fg-muted, GrayText);
+}
+
+.nui-menu-separator {
+  height: 1px;
+  background: var(--nui-color-border, rgba(0, 0, 0, 0.12));
+  margin: var(--nui-space-1, 4px) 0;
+  border: none;
+}
+
+/* ── Platform overrides ─────────────────────────────────── */
+/* Windows 11 Fluent: sharper popups, larger shadow. */
+[data-platform="windows"] .nui-menu-popup {
+  border-radius: var(--nui-radius-lg, 8px);
+  box-shadow: var(--nui-shadow-lg, 0 8px 16px rgba(0, 0, 0, 0.22));
+}
+
+/* Linux Adwaita: rounded popup, accent hover. */
+[data-platform="linux"] .nui-menu-popup {
+  border-radius: var(--nui-radius-md, 12px);
+}
+[data-platform="linux"] .nui-menuitem[data-hovered],
+[data-platform="linux"] .nui-menuitem[data-focused] {
+  background: var(--nui-accent-blue, var(--nui-color-accent, SelectedItem));
+  border-radius: var(--nui-radius-sm, 4px);
+}
+
+/* High contrast (forced-colors). */
+@media (forced-colors: active) {
+  .nui-menubar__item[data-hovered],
+  .nui-menubar__item[data-focused] {
+    background: ButtonFace;
+  }
+  .nui-menuitem[data-hovered],
+  .nui-menuitem[data-focused] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .nui-menuitem__accelerator {
+    color: CanvasText;
+  }
+  .nui-menu-popup {
+    border-color: ButtonText;
+  }
+}

@@ -1,0 +1,26 @@
+---
+title: Subscriptions
+description: How tauri-plugin-native-ui subscribes to OS theme / accent / contrast / reduced-motion signals.
+---
+
+After `bootstrap()`, the plugin keeps the theme tokens in sync with the
+OS via per-platform subscriptions:
+
+- **macOS:** KVO on `NSApp.effectiveAppearance`,
+  `NSColor.controlAccentColor`, `NSWorkspace.accessibilityDisplayShouldReduceMotion`,
+  `NSWorkspace.accessibilityDisplayShouldIncreaseContrast`.
+- **Windows:** `WM_SETTINGCHANGE` (`ImmersiveColorSet`),
+  `UIViewManagement.UISettings.ColorValuesChanged`, plus a polling
+  fallback for contrast / reduced-motion (no Win32 broadcast exists).
+- **Linux:** `org.freedesktop.portal.Settings` via ashpd —
+  `org.gnome.desktop.interface gtk-theme`, `accent-color`, `xkb-options`.
+
+Apps consume the result via React hooks:
+
+```tsx
+import { useTheme, useAccent, useContrast, useReducedMotion } from "@native-ui/react";
+```
+
+## Reference
+
+- [docs/design/02-rust-plugin.md § Subscriptions](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/02-rust-plugin.md)

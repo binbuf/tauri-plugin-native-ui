@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kitchen Sink — @native-ui</title>
+    <script>
+      // Mock Tauri IPC when running outside a Tauri webview (Playwright tests,
+      // browser preview). Tauri injects __TAURI_INTERNALS__ before any script
+      // runs; if it is absent we register a minimal stub so bootstrap() and all
+      // invoke() calls resolve with predictable data instead of throwing.
+      if (!window.__TAURI_INTERNALS__) {
+        var _nui_id = 0;
+        var _nui_cbs = {};
+        var _nui_resp = {
+          "plugin:native-ui|platform_info": {
+            os: "windows", version: "10.0.22621", de: null,
+            globalMenuAvailable: null, isAppStoreBuild: false,
+            supportsMica: true, supportsAcrylic: true,
+            supportsLiquidGlass: false, supportsVibrancy: false,
+            hasNativeDecorations: false
+          },
+          "plugin:native-ui|theme_get": {
+            scheme: "light",
+            accent: { rgba: [0, 120, 215, 255], name: null },
+            contrast: "standard", reducedMotion: false
+          },
+          "plugin:native-ui|theme_subscribe": null,
+          "get_chrome_mode": "custom",
+          "set_chrome_mode": null,
+          "plugin:native-ui|chrome_apply_titlebar": { style: "overlay", inset: null, transparent: false },
+          "plugin:native-ui|chrome_apply_backdrop": { type: "none", applied: "noop" },
+          "plugin:native-ui|chrome_set_caption_button_rects": null,
+          "plugin:native-ui|menu_apply_declarative": null,
+          "plugin:native-ui|tray_apply_declarative": null,
+          "plugin:event|listen": 1001,
+          "plugin:event|unlisten": null,
+
+          // plugin-store: minimal in-memory backing for the Notes app.
+          "plugin:store|load": null,
+          "plugin:store|get_store": null,
+          "plugin:store|create_store": null,
+          "plugin:store|set": null,
+          "plugin:store|get": null,
+          "plugin:store|has": false,
+          "plugin:store|delete": false,
+          "plugin:store|clear": null,
+          "plugin:store|reset": null,
+          "plugin:store|keys": [],
+          "plugin:store|values": [],
+          "plugin:store|entries": [],
+          "plugin:store|length": 0,
+          "plugin:store|reload": null,
+          "plugin:store|save": null,
+          "plugin:store|close": null,
+          "plugin:store|on_key_change": 1002,
+          "plugin:store|on_change": 1003,
+
+          // plugin-notification: mock denied so the home/tray demos don't try
+          // to display a real toast in the test environment.
+          "plugin:notification|is_permission_granted": false,
+          "plugin:notification|request_permission": "denied",
+          "plugin:notification|notify": null,
+          "plugin:notification|notification_received": null,
+
+          // Webview window calls used by Home + Tray. The default close kills
+          // the page in a real Tauri build; mocked as no-ops here.
+          "plugin:window|minimize": null,
+          "plugin:window|toggle_maximize": null,
+          "plugin:window|hide": null,
+          "plugin:window|show": null,
+          "plugin:window|set_focus": null,
+          "plugin:window|close": null
+        };
+        window.__TAURI_INTERNALS__ = {
+          transformCallback: function (fn, once) {
+            var id = ++_nui_id;
+            _nui_cbs[id] = { fn: fn, once: !!once };
+            return id;
+          },
+          postMessage: function (msg) {
+            setTimeout(function () {
+              var ok = _nui_cbs[msg.callback];
+              var err = _nui_cbs[msg.error];
+              if (msg.cmd in _nui_resp) {
+                if (ok) { if (ok.once) delete _nui_cbs[msg.callback]; ok.fn(_nui_resp[msg.cmd]); }
+                if (err && err.once) delete _nui_cbs[msg.error];
+              } else {
+                if (err) { if (err.once) delete _nui_cbs[msg.error]; err.fn("mock: unknown " + msg.cmd); }
+                if (ok && ok.once) delete _nui_cbs[msg.callback];
+              }
+            }, 0);
+          }
+        };
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

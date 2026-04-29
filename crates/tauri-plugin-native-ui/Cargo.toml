@@ -15,9 +15,20 @@ default = []
 # are NOT eligible for the Mac App Store. See
 # docs/design/03-platform-macos.md#app-store-eligibility-and-safe-mode.
 macos-private-api = ["tauri/macos-private-api"]
+# Bake the `@native-ui/icons` tray-bitmap subset (`app-16.png`, `app-32.png`,
+# `notification-active-{16,32}.png`, …) into the binary via `include_bytes!`
+# so `TraySchema.iconName` resolves to a `tauri::image::Image` without IPC.
+# When disabled (the default), the tray reconciler returns
+# `PluginError::Unsupported` for any `iconName` lookup — consumers must
+# supply `iconRgba` instead. Pulls in `tauri/image-png` so we can decode
+# the bundled PNGs through Tauri's own decoder. See
+# docs/tasks/18-icons-package.md step 7.
+tray-icons = ["tauri/image-png"]
 
 [dependencies]
-tauri = { version = "2", features = [] }
+# `tray-icon` enables the `tauri::tray` module the declarative tray
+# reconciler (task 17) is built on.
+tauri = { version = "2", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"
@@ -35,16 +46,57 @@ windows = { version = "0.58", features = [
   "Win32_Foundation",
   "Win32_Graphics_Dwm",
   "Win32_Graphics_Gdi",
+  "Win32_System_SystemInformation",
+  "Win32_UI_Accessibility",
   "Win32_UI_Controls",
   "Win32_UI_HiDpi",
+  # `TrackMouseEvent` (caption-hover state machine) and `SendInput` (Win+Z
+  # keystroke fallback) — task 14.
+  "Win32_UI_Input_KeyboardAndMouse",
+  # `SetWindowSubclass`, `RemoveWindowSubclass`, `DefSubclassProc` — the
+  # canonical Win 11 Snap-Layouts hit-testing subclass lives here. Comctl32
+  # hosts these functions, so the corresponding feature gate is `UI_Shell`.
+  "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
   "UI_ViewManagement",
+  # `RtlGetVersion` lives in NTDLL via the Wdk umbrella. Required because
+  # `GetVersionExW` is spoofed for unmanifested binaries on Win 8+.
+  "Wdk_System_SystemServices",
 ] }
 window-vibrancy = "0.6"
+# `tokio::time::interval` for the contrast / reduced-motion polling task
+# in `platform/windows.rs::subscribe`. Tauri 2 already pulls tokio
+# transitively; declaring it here makes the dependency explicit.
+tokio = { version = "1", features = ["time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ashpd = "0.10"
 zbus = "5"
+# Used for the 200 ms timeout on the global-menu DBus probe in
+# `platform/linux.rs`, and for the `tokio::sync::Mutex` that guards the
+# dbusmenu registration handle (held across `await` points on the
+# session-bus IPC path — see `platform/linux/dbusmenu.rs`). Tauri 2 already
+# pulls tokio transitively; declaring it here makes the dependency
+# explicit.
+tokio = { version = "1", features = ["time", "sync"] }
+# `StreamExt::next()` for the ashpd `receive_setting_changed` stream in
+# `platform/linux.rs`, plus `executor::block_on` in the dbusmenu unit
+# tests. Already pulled in transitively via Tauri/zbus; the explicit
+# declaration makes the import in this crate legal.
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# `RawWindowHandle::Xlib` extraction from `WebviewWindow` for the dbusmenu
+# `Registrar.RegisterWindow(xid, …)` call. Tauri re-exports the trait
+# implementations (`HasWindowHandle` for `WebviewWindow`) but not the crate
+# itself, so we declare it here. Pinned to the same major version Tauri
+# uses to avoid two copies of the type.
+raw-window-handle = "0.6"
 
 [build-dependencies]
 tauri-plugin = { version = "2", features = ["build"] }
+
+[dev-dependencies]
+iai = "0.1"
+
+[[bench]]
+name = "menu_reconcile"
+harness = false

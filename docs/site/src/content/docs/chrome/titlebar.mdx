@@ -1,0 +1,20 @@
+---
+title: Titlebar
+description: Configuring the titlebar — height, style, traffic-light insets, caption-button hover.
+---
+
+The titlebar surface lives at `TitlebarConfig` (Rust) and `setTitlebar()`
+(JS). It is platform-aware: the same call configures the macOS unified
+titlebar, the Windows custom-frame titlebar, and the Linux GTK header
+bar.
+
+## Reference
+
+The full reference will land in this site as part of the v0.1
+documentation pass. Until then, see:
+
+- [docs/tasks/10-titlebar-windows.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/10-titlebar-windows.md)
+- [docs/tasks/11-titlebar-macos.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/11-titlebar-macos.md)
+- [docs/tasks/12-macos-traffic-light-delegate.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/12-macos-traffic-light-delegate.md)
+- [docs/design/03-platform-macos.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/03-platform-macos.md)
+- [docs/design/04-platform-windows.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/04-platform-windows.md)

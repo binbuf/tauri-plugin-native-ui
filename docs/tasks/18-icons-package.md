@@ -1,5 +1,5 @@
 ---
-status: pending
+status: complete
 phase: icons
 depends-on: ["02", "08"]
 implements:

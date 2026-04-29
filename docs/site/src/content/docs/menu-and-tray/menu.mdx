@@ -1,0 +1,40 @@
+---
+title: Menu
+description: Declarative MenuSchema with platform-aware reconciliation (macOS app menu, Windows MenuBar, Linux global menu).
+---
+
+`MenuSchema` is a declarative, JSON-serializable description of your
+app's menus. The plugin reconciles it into:
+
+- **macOS:** the global app menu via `NSMenu`.
+- **Windows:** a `MenuBar` rendered in the custom chrome titlebar (or
+  via the OS menu when running in native chrome).
+- **Linux:** the GNOME global menu via `org.appmenu.GtkActions` if
+  available, else an in-window MenuBar.
+
+```ts
+import { setMenu } from "@native-ui/tauri";
+
+await setMenu({
+  items: [
+    {
+      label: "File",
+      submenu: [
+        { id: "new", label: "New", accelerator: "CmdOrCtrl+N" },
+        { id: "open", label: "Open…", accelerator: "CmdOrCtrl+O" },
+        { type: "separator" },
+        { role: "quit" },
+      ],
+    },
+    // …
+  ],
+});
+```
+
+## Reference
+
+The full schema reference will land in this site as part of the v0.1
+documentation pass. Until then, see:
+
+- [docs/design/06-menu.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/06-menu.md)
+- [docs/tasks/16-custom-chrome-menubar.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/16-custom-chrome-menubar.md)

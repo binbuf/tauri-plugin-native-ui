@@ -1,0 +1,56 @@
+# Cloudflare Pages deploy for the Starlight docs site.
+#
+# Triggered on every push to main once docs/site/** or docs/design/**
+# changes. Builds the site (which also runs TypeDoc against the
+# packages/*/src/index.ts entry points to populate /api/) and deploys
+# to https://tauri-plugin-native-ui.dev via wrangler.
+#
+# Secrets required (see https://developers.cloudflare.com/pages/configuration/git-integration/):
+#   - CLOUDFLARE_API_TOKEN  (Pages → Edit permission)
+#   - CLOUDFLARE_ACCOUNT_ID
+
+name: Docs deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'packages/**/src/**'
+      - 'typedoc.json'
+      - '.github/workflows/docs-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build docs site (TypeDoc + Astro)
+        run: pnpm docs:build
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy docs/site/dist --project-name=tauri-plugin-native-ui --branch=main

@@ -1,0 +1,20 @@
+---
+title: Runtime resolution
+description: How the icon resolver picks a glyph at runtime, given platform / font availability / consumer overrides.
+---
+
+Each call to `resolveIcon(name)` walks the layered runtime resolver:
+
+1. **Consumer override** — anything registered via `registerIcon()` wins.
+2. **Platform-flavored** — SF Symbols PUA on macOS, Segoe Fluent Icons
+   PUA on Windows 11 (when the font is installed; the resolver probes
+   via a hidden glyph-width heuristic).
+3. **Bundled SVG fallback** — Phosphor on macOS, Fluent UI System Icons
+   on Windows, Adwaita opt-in on Linux, Lucide everywhere else.
+
+The resolver is synchronous after a one-time async font-availability
+probe at `bootstrap()` time.
+
+## Reference
+
+- [docs/design/09-icons.md § Layered runtime resolution](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/09-icons.md)

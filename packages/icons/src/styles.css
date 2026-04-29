@@ -1,0 +1,33 @@
+/* Base styles for `<Icon>`. Imported by consumers via
+ * `import "@native-ui/icons/styles.css"`. Token references
+ * (--nui-color-fg, --nui-icon-size) come from @native-ui/tokens; this file
+ * only sets the layout primitives.
+ *
+ * Per `docs/design/09-icons.md § <Icon> component`, both render branches
+ * inherit `currentColor` so consumers can recolour with normal text-color
+ * rules. */
+
+.nui-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  fill: currentColor;
+  color: currentColor;
+  /* SVG branch sizes via the width/height attributes; font branch sizes
+   * via inline `font-size`. The base box keeps both in lockstep. */
+  line-height: 1;
+}
+
+.nui-icon-font {
+  /* Stop browsers picking up ligatures or emoji-fallback colour for the
+   * private-use codepoints we render here. */
+  font-feature-settings: "liga" 0;
+  font-variant: normal;
+  text-transform: none;
+  font-style: normal;
+  font-weight: normal;
+  speak: none;
+  /* macOS / Windows render PUA glyphs as monochrome text — no emoji
+   * fallback chain. */
+  color: currentColor;
+}

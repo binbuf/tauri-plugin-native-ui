@@ -130,6 +130,9 @@ describe("index.css aggregator", () => {
       "./platform-windows.css",
       "./platform-linux-adwaita.css",
       "./reduced-motion.css",
+      // Hand-written. CSS `backdrop-filter` approximations for the
+      // `chrome.applyBackdrop` `applied: 'css-fallback'` path (task 11).
+      "./backdrop-fallback.css",
     ];
     let lastIdx = -1;
     for (const path of order) {

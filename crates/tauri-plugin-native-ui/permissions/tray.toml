@@ -1,0 +1,21 @@
+"$schema" = "schemas/schema.json"
+
+# Tray-mutation permission set. Populated by task 17 (tray reconciler). See
+# docs/design/07-menu-and-tray.md and docs/tasks/17-tray-reconciler.md.
+
+[[permission]]
+identifier = "allow-tray-readonly"
+description = """
+Listen to `native-ui://tray-action` events. Does NOT allow tray icon/menu
+mutation — pair with `allow-tray-mutate` to apply schemas.
+"""
+commands.allow = []
+
+[[permission]]
+identifier = "allow-tray-mutate"
+description = """
+Mutate the application's single tray icon (id `native-ui-tray`) via
+`tray_apply_declarative`: icon, tooltip, and submenu. On Linux, tooltip is
+silently skipped (the indicator protocol does not surface it).
+"""
+commands.allow = ["tray_apply_declarative"]

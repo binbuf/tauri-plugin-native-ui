@@ -1,5 +1,5 @@
 ---
-status: pending
+status: complete
 phase: chrome
 depends-on: ["08", "09", "10"]
 implements:

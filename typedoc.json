@@ -1,0 +1,26 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPointStrategy": "expand",
+  "entryPoints": [
+    "packages/tauri-bindings/src/index.ts",
+    "packages/react/src/index.ts",
+    "packages/icons/src/index.ts",
+    "packages/tokens/src/index.ts"
+  ],
+  "out": "docs/site/src/content/docs/api",
+  "plugin": ["typedoc-plugin-markdown"],
+  "readme": "none",
+  "githubPages": false,
+  "hideGenerator": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**", "**/__fixtures__/**"],
+  "skipErrorChecking": true,
+  "useCodeBlocks": true,
+  "expandObjects": false,
+  "indexFormat": "table",
+  "parametersFormat": "table",
+  "propertiesFormat": "table",
+  "enumMembersFormat": "table",
+  "typeDeclarationFormat": "table"
+}

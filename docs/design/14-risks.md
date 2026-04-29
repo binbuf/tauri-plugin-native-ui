@@ -87,7 +87,7 @@ This register names the specific risks for this plugin and the mitigations baked
 - Bundle only Lucide (ISC), Fluent UI System Icons (MIT, microsoft/fluentui-system-icons), Phosphor (MIT), and optionally Adwaita SVGs (LGPL-3 OR CC-BY-SA-3).
 - Quote the SF/Segoe EULAs verbatim in `THIRD_PARTY_LICENSES.md`.
 - Use `document.fonts.check()` for runtime detection of system-installed proprietary fonts — never bundle.
-- **Never check Apple or Microsoft icon assets into git.** A pre-commit hook scans for filenames matching `SF*.svg`, `Segoe*.svg`, `*sf-symbol*`, etc., and rejects.
+- **Never check Apple or Microsoft icon assets into git.** Reviewers and contributors must reject any PR that adds files matching `SF*.svg`, `Segoe*.svg`, `*sf-symbol*`, `*segoe-fluent*`, or similar. See `THIRD_PARTY_LICENSES.md` for the full EULA quotes.
 
 ## Risk 8 — macOS global menu bar API latency from JS-side mutation
 

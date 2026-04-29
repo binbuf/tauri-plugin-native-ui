@@ -1,0 +1,17 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = """
+Default permission set for tauri-plugin-native-ui: read-only platform/theme info.
+Allows reading the current OS, version, theme, accent, and subscribing to
+system-signal change events. Does NOT allow chrome mutation, menu mutation,
+or tray mutation.
+
+See https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/02-rust-plugin.md#permissions
+for the full permission catalog.
+"""
+permissions = [
+  "allow-platform-info",
+  "allow-theme-get",
+  "allow-theme-subscribe",
+]

@@ -1,0 +1,11 @@
+# Bitmap tray icons land here at build time via `scripts/bake-tray.ts`.
+#
+# Source SVGs live in `scripts/tray-sources/` and are rasterised to 16×16
+# and 32×32 PNGs (HiDPI) through `sharp`. The Rust crate's `src/icons.rs`
+# reads them via `include_bytes!` when the `tray-icons` feature is enabled.
+#
+# Why this directory is checked in but empty: PNG generation requires the
+# `sharp` native dep, which has prebuilt binaries that vary per platform.
+# We commit the script + sources, and the build pipeline (`pnpm
+# --filter @native-ui/icons build:tray`) materialises the PNGs alongside
+# the Rust crate's compile step.

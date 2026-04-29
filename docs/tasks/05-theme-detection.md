@@ -1,5 +1,5 @@
 ---
-status: pending
+status: complete
 phase: rust-plugin
 depends-on: ["04"]
 implements:

@@ -1,0 +1,21 @@
+---
+title: Registry
+description: The bundled icon registry — Lucide, Fluent UI System Icons, Phosphor, plus the chrome sprite.
+---
+
+`@native-ui/icons` ships a registry that maps semantic names
+(`search`, `chevron-down`, `app-window`) to one of:
+
+- A Lucide ISC SVG (`lucide:…`) — generic fallback.
+- A Phosphor MIT SVG (`phosphor:…`) — macOS-flavored fallback.
+- A Fluent UI System Icons MIT SVG (`fluent:…`) — Windows-flavored
+  fallback.
+- A bundled chrome-sprite primitive (window controls, menu chevrons).
+- A SF Pro Text / Segoe Fluent Icons PUA codepoint — rendered via the
+  OS font when present (**not** bundled — see
+  [`THIRD_PARTY_LICENSES.md`](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/THIRD_PARTY_LICENSES.md)).
+
+## Reference
+
+- [docs/design/09-icons.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/09-icons.md)
+- [docs/tasks/18-icons-package.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/tasks/18-icons-package.md)

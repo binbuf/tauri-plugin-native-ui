@@ -1,0 +1,25 @@
+---
+title: Platform skins
+description: How the macOS, Windows, and Linux Adwaita token skins differ — and when not to override the host platform's skin.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+The three platform skins (`macos`, `windows`, `adwaita`) ship as
+`[data-platform-skin="…"]` overrides on the base token surface. The
+plugin selects one automatically based on the host OS at `bootstrap()`
+time.
+
+<Aside type="caution">
+  There is **no public API** to force a non-host skin in production. The
+  storybook / Lost Pixel snapshot harness uses an internal override for
+  visual regression testing only — see
+  [project memory: chrome modes](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/00-overview.md).
+  Letting end-users force "macOS skin on Windows" never looks right and
+  the maintenance cost (chasing every macOS-only token through the
+  Windows skin) is enormous.
+</Aside>
+
+## Reference
+
+- [docs/design/08-tokens.md § Platform skins](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/08-tokens.md)

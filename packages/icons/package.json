@@ -4,11 +4,26 @@
   "description": "Bundled icon registry (Lucide, Fluent UI System Icons, Phosphor) and runtime-resolution helpers for @native-ui.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
+    },
+    "./sprite/chrome.svg": "./src/sprite/chrome.svg",
+    "./styles.css": "./src/styles.css"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "src"
+    "src/sprite",
+    "src/styles.css"
   ],
   "publishConfig": {
     "access": "public"
@@ -18,8 +33,39 @@
     "url": "https://github.com/binbuf/tauri-plugin-native-ui.git",
     "directory": "packages/icons"
   },
+  "scripts": {
+    "build": "vite build",
+    "build:sprite": "tsx scripts/build-sprite.ts",
+    "build:tray": "tsx scripts/bake-tray.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run"
+  },
   "peerDependencies": {
+    "@fluentui/svg-icons": ">=1",
+    "@phosphor-icons/react": ">=2",
+    "lucide-react": ">=0.400.0",
     "react": "^18.3 || ^19"
   },
-  "sideEffects": false
+  "peerDependenciesMeta": {
+    "@fluentui/svg-icons": { "optional": true },
+    "@phosphor-icons/react": { "optional": true },
+    "lucide-react": { "optional": true }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.0.1",
+    "@types/node": "^22.7.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.0",
+    "vite-plugin-dts": "^4.3.0",
+    "vitest": "^2.1.4"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

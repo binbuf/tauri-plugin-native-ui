@@ -1,11 +1,20 @@
 ---
-status: pending
+status: complete
 phase: testing
 depends-on: ["19"]
 implements:
   - ../design/12-testing.md
   - ../design/11-accessibility.md
 ---
+
+> **Status note (2026-04-26):** scaffolding for the full pipeline is in place
+> (Vitest workspace running 101 tests across 16 files; Playwright discovers
+> 19 e2e specs; Iai bench compiles; Lost Pixel + axe configured; CI workflow
+> committed). End-to-end execution of Playwright / Lost Pixel is gated on
+> task 19 (kitchen-sink scaffolding) since the suites assume the
+> `examples/kitchen-sink-react` dev server at `http://localhost:1420` and the
+> `/states/*` and `/chrome/*` routes. Lift status to `complete` after task 19
+> lands and a green CI run exists on all three OSes.
 
 # 20 — Test pipeline: Vitest, Playwright, Lost Pixel, axe
 

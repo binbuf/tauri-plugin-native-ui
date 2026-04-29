@@ -1,0 +1,93 @@
+# Polyglot release pipeline.
+#
+# Flow per docs/design/13-distribution.md and docs/tasks/21-release-pipeline.md:
+#   1. PR is merged to main containing one or more changesets.
+#   2. changesets/action@v1 either:
+#        a) opens / updates a "Version Packages" PR (running `pnpm
+#           changeset:version`, which runs `changeset version` then
+#           `tsx scripts/sync-versions.ts` to mirror the version into
+#           Cargo.toml), or
+#        b) if the Version Packages PR has just merged, runs `pnpm
+#           changeset publish` to publish the @native-ui/* packages to
+#           npm.
+#   3. If npm publish succeeds, this job runs `cargo publish` so the Rust
+#      crate ships at the same version, then creates the
+#      `tauri-plugin-native-ui@vX.Y.Z` git tag.
+#
+# `concurrency: release / cancel-in-progress: false` ensures only one
+# publish runs at a time and that none are interrupted mid-publish.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build all packages
+        run: pnpm -r --if-present build
+
+      - name: Create release PR or publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          publish: pnpm changeset:publish
+          version: pnpm changeset:version
+          commit: 'chore(release): version packages'
+          title: 'chore(release): version packages'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Read crate version
+        if: steps.changesets.outputs.published == 'true'
+        id: crate
+        run: |
+          version=$(node -p "require('./crates/tauri-plugin-native-ui/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Rust crate
+        if: steps.changesets.outputs.published == 'true'
+        run: cargo publish -p tauri-plugin-native-ui --token "$CARGO_REGISTRY_TOKEN"
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Tag Rust crate release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="tauri-plugin-native-ui@v${{ steps.crate.outputs.version }}"
+          git tag "$tag"
+          git push origin "$tag"

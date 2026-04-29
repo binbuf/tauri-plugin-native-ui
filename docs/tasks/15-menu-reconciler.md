@@ -1,5 +1,5 @@
 ---
-status: pending
+status: complete
 phase: menu-tray
 depends-on: ["07", "08"]
 implements:

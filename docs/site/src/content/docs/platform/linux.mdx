@@ -1,0 +1,32 @@
+---
+title: Linux
+description: Platform notes for Linux — Adwaita skin, GTK header bar, GNOME global menu, ashpd portal.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="caution" title="v0.x scope">
+  Linux is **scaffolded** in v0.x. The Adwaita token skin ships, the
+  ashpd-driven theme / accent / contrast subscriptions ship, and the
+  GNOME global-menu probe ships. The custom-chrome MenuBar fallback
+  works. Full polish (per-distro overrides, Plasma support, libadwaita
+  parity) is a v0.2 / v0.3 concern.
+</Aside>
+
+## Theme / accent / contrast
+
+Subscribed via [ashpd](https://crates.io/crates/ashpd) →
+`org.freedesktop.portal.Settings`. Falls back to opaque defaults if no
+desktop portal is reachable (e.g. headless / Sway without
+xdg-desktop-portal).
+
+## Global menu
+
+`platform/linux.rs::probe_global_menu` opens a 200ms zbus probe against
+`org.gnome.Shell.Menus`; if present, `MenuSchema` reconciles into the
+global menu. Otherwise the custom-chrome MenuBar component renders the
+menus in-window.
+
+## Reference
+
+- [docs/design/05-platform-linux.md](https://github.com/binbuf/tauri-plugin-native-ui/blob/main/docs/design/05-platform-linux.md)
