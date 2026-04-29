@@ -117,11 +117,20 @@ export function Chrome() {
     <div className="page">
       <PageHeader
         title="Chrome modes"
-        subtitle="Native vs custom titlebar — and the OS-specific surfaces in between"
+        subtitle="@native-ui owns the titlebar, traffic lights, vibrancy, and caption-button hit-testing — Tauri stops at the window."
       />
 
       <div className="w-card">
         <h3>Mode selector</h3>
+        <p className="w-card-note">
+          <strong>Native</strong> hands chrome back to the OS — system titlebar,
+          system menu bar (macOS), system caption buttons. Pick this for the
+          most platform-faithful look.{" "}
+          <strong>Custom</strong> renders the titlebar, traffic lights, and
+          window controls in HTML so you can theme them and embed your own
+          chrome — required for vibrancy backdrops, Win 11 snap-layouts hit
+          testing, and apps that want a unified design across OSes.
+        </p>
         <p className="w-card-note">
           Switching exits the process; <code>tauri dev</code> restarts in the
           new mode. Production users relaunch.

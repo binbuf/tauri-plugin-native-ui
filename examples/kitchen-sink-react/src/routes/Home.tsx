@@ -13,6 +13,7 @@ import {
   requestPermission,
   sendNotification,
 } from "@tauri-apps/plugin-notification";
+import { Hero } from "../components/Hero";
 import { PageHeader } from "../components/PageHeader";
 import { launchMiniApp } from "../apps/launcher";
 
@@ -63,9 +64,55 @@ export function Home() {
     <div className="page">
       <PageHeader
         title="Kitchen Sink"
-        subtitle="Live demos of the @native-ui/react surface"
+        subtitle="A working showcase of the @native-ui/react adapter and Rust plugin"
       />
 
+      <Hero />
+
+      <button
+        type="button"
+        onClick={() => void launchMiniApp("notes")}
+        className="w-card spotlight-card"
+        style={{
+          display: "block",
+          textAlign: "left",
+          color: "inherit",
+          cursor: "pointer",
+          width: "100%",
+          font: "inherit",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+        >
+          <div style={{ flex: 1 }}>
+            <h3 style={{ marginBottom: 4 }}>
+              Notes — built-out mini app
+              <span className="w-badge" style={{ marginLeft: 8 }}>
+                Real
+              </span>
+            </h3>
+            <p
+              style={{
+                margin: 0,
+                color: "var(--nui-color-muted)",
+                fontSize: 13,
+              }}
+            >
+              Classic Notepad styling with persistent storage, save
+              notifications, and a tray quick-action.{" "}
+              <strong>Launch in new window →</strong>
+            </p>
+          </div>
+        </div>
+      </button>
+
+      <h2 className="home-section-heading">Live readout</h2>
       <section className="cards-grid-2">
         <div className="w-card">
           <h3>System theme</h3>
@@ -143,74 +190,6 @@ export function Home() {
         </div>
 
       </section>
-
-      <button
-        type="button"
-        onClick={() => void launchMiniApp("notes")}
-        className="w-card spotlight-card"
-        style={{
-          display: "block",
-          marginTop: 16,
-          textAlign: "left",
-          color: "inherit",
-          cursor: "pointer",
-          width: "100%",
-          font: "inherit",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 16,
-          }}
-        >
-          <div style={{ flex: 1 }}>
-            <h3 style={{ marginBottom: 4 }}>
-              Notes — built-out mini app
-              <span className="w-badge" style={{ marginLeft: 8 }}>
-                Real
-              </span>
-            </h3>
-            <p
-              style={{
-                margin: 0,
-                color: "var(--nui-color-muted)",
-                fontSize: 13,
-              }}
-            >
-              Classic Notepad styling with persistent storage, save
-              notifications, and a tray quick-action.{" "}
-              <strong>Launch in new window →</strong>
-            </p>
-          </div>
-        </div>
-      </button>
-
-      <style>{`
-        .readout-grid {
-          display: grid;
-          grid-template-columns: auto 1fr;
-          gap: 4px 16px;
-          margin: 0;
-          font-size: 13px;
-          align-items: center;
-        }
-        .readout-grid dt {
-          color: var(--nui-color-muted);
-        }
-        .readout-grid dd {
-          margin: 0;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .spotlight-card:hover {
-          background: var(--nui-color-card-bg-hover, var(--nui-color-card-bg));
-          border-color: var(--nui-accent);
-        }
-      `}</style>
     </div>
   );
 }

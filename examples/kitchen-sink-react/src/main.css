@@ -250,6 +250,132 @@ body {
   }
 }
 
+/* ── Home hero: value pitch + gap cards ─────────────── */
+.home-hero {
+  margin: 0 0 32px;
+}
+
+.home-hero__lede {
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--nui-color-fg);
+  margin: 0 0 20px;
+  max-width: 720px;
+}
+
+.home-hero__lede strong {
+  color: var(--nui-accent, var(--nui-color-fg));
+  font-weight: 600;
+}
+
+.home-hero__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .home-hero__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Each card is a Link — strip default underline, add card affordance. */
+.gap-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--nui-color-border);
+  border-radius: var(--nui-radius-md, 6px);
+  background: var(--nui-color-card-bg);
+  color: var(--nui-color-fg);
+  text-decoration: none;
+  cursor: default;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.gap-card:hover,
+.gap-card:focus-visible {
+  border-color: var(--nui-accent);
+  background: var(--nui-color-card-bg-hover, var(--nui-color-card-bg));
+  outline: none;
+}
+
+.gap-card:focus-visible {
+  box-shadow: 0 0 0 2px var(--nui-color-focus-ring, var(--nui-accent));
+}
+
+.gap-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nui-radius-sm, 4px);
+  background: var(--nui-accent-bg);
+  color: var(--nui-accent);
+}
+
+.gap-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.gap-card__body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nui-color-muted);
+  margin: 0;
+}
+
+.gap-card__link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nui-accent);
+  margin-top: 4px;
+}
+
+/* h2 separator above live-readout section on Home. */
+.home-section-heading {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nui-color-muted);
+  margin: 24px 0 12px;
+}
+
+/* Home live-readout dl — moved out of inline <style> on Home.tsx. */
+.readout-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 13px;
+  align-items: center;
+}
+.readout-grid dt {
+  color: var(--nui-color-muted);
+}
+.readout-grid dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Spotlight card affordance (Notes launcher on Home). */
+.spotlight-card {
+  margin: 8px 0 0;
+}
+.spotlight-card:hover {
+  background: var(--nui-color-card-bg-hover, var(--nui-color-card-bg));
+  border-color: var(--nui-accent);
+}
+
 /* ── Misc cross-page elements ───────────────────────── */
 .icon-grid {
   display: grid;
@@ -299,10 +425,58 @@ body {
 
 /* Standalone (no AppLayout) chrome demo route. */
 .chrome-native-demo {
-  height: 100vh;
+  min-height: 100vh;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 32px 64px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 20px;
+}
+
+.chrome-native-demo__header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+.chrome-native-demo__header p {
+  font-size: 14px;
+  color: var(--nui-color-muted);
+  margin: 0;
+}
+
+.chrome-native-demo__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .chrome-native-demo__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chrome-native-demo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nui-color-muted);
+}
+
+.chrome-native-demo__list strong {
+  color: var(--nui-color-fg);
+  font-weight: 600;
+}
+
+.chrome-native-demo__footer {
+  margin-top: 16px;
+  font-size: 13px;
 }
