@@ -4,6 +4,13 @@
 
 @import "./menubar.css";
 
+/* Set the titlebar-height variable on :root so grid consumers (e.g. .app-shell
+ * grid-template-rows) can read it — CSS custom properties cascade downward only,
+ * so setting it on the titlebar element itself is invisible to ancestor grids. */
+:root[data-platform="macos"]   { --nui-titlebar-height: 30px; }
+:root[data-platform="windows"] { --nui-titlebar-height: 32px; }
+:root[data-platform="linux"]   { --nui-titlebar-height: 46px; }
+
 .nui-titlebar {
   position: relative;
   display: flex;
@@ -11,10 +18,14 @@
   height: var(--nui-titlebar-height, 38px);
   -webkit-app-region: drag;
   user-select: none;
+  cursor: default;
 }
-.nui-titlebar--macos    { --nui-titlebar-height: 38px; }
+.nui-titlebar--macos    { --nui-titlebar-height: 30px; }
 .nui-titlebar--windows  { --nui-titlebar-height: 32px; }
 .nui-titlebar--linux    { --nui-titlebar-height: 46px; }
+
+:root[data-platform="macos"][data-with-toolbar]     { --nui-titlebar-height: 52px; }
+.nui-titlebar--macos.nui-titlebar--with-toolbar     { --nui-titlebar-height: 52px; }
 
 .nui-drag-region {
   position: absolute;
@@ -30,6 +41,8 @@
   z-index: 1;
   display: flex;
   flex: 1;
+  height: 100%;
+  -webkit-app-region: drag;
 }
 
 .nui-titlebar__slot {
@@ -107,8 +120,8 @@
   -webkit-app-region: no-drag;
 }
 .nui-traffic-light {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: none;
   padding: 0;
@@ -122,6 +135,15 @@
 .nui-traffic-lights--native {
   -webkit-app-region: no-drag;
   pointer-events: none;
+}
+
+.nui-titlebar__title {
+  font-family: var(--nui-font-sans, -apple-system, system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nui-color-fg, currentColor);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* High-contrast / forced-colors. */

@@ -15,11 +15,11 @@ export interface TrafficLightsProps {
    * for headless screenshot scenarios.
    */
   variant?: "native" | "html";
-  /** Inset for the AppKit buttons. Defaults to `{ x: 19, y: 24 }`. */
+  /** Inset for the AppKit buttons. Defaults to `{ x: 12, y: 7 }`. */
   inset?: TrafficLightInset;
 }
 
-const DEFAULT_INSET: TrafficLightInset = { x: 19, y: 24 };
+const DEFAULT_INSET: TrafficLightInset = { x: 12, y: 7 };
 
 export function TrafficLights({
   variant = "native",
@@ -72,7 +72,7 @@ export function TrafficLights({
     <div
       className="nui-traffic-lights nui-traffic-lights--native"
       aria-hidden="true"
-      style={{ width: 78, height: 16, marginLeft: inset.x, marginTop: inset.y }}
+      style={{ width: 68, height: 16, marginLeft: inset.x, marginTop: inset.y, alignSelf: 'flex-start' }}
     />
   );
 }

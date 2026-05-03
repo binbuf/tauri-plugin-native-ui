@@ -158,13 +158,15 @@ export function AppLayout() {
         <div className="app-shell">
           <Titlebar>
             <Titlebar.LeftSlot>
-              <TrafficLights inset={{ x: 19, y: 18 }} />
+              <TrafficLights inset={{ x: 12, y: 7 }} />
               <MenuBar
                 icon={<img src={sinkIcon} alt="" />}
                 appName="Kitchen Sink"
               />
             </Titlebar.LeftSlot>
-            <Titlebar.CenterSlot />
+            <Titlebar.CenterSlot>
+              <span className="nui-titlebar__title">Kitchen Sink</span>
+            </Titlebar.CenterSlot>
             <Titlebar.RightSlot>
               <WindowControls />
             </Titlebar.RightSlot>

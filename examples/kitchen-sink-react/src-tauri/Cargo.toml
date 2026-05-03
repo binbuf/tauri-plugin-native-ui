@@ -10,8 +10,8 @@ repository.workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri                        = { version = "2", features = ["devtools"] }
-tauri-plugin-native-ui       = { path = "../../../crates/tauri-plugin-native-ui" }
+tauri                        = { version = "2", features = ["devtools", "macos-private-api"] }
+tauri-plugin-native-ui       = { path = "../../../crates/tauri-plugin-native-ui", features = ["macos-private-api"] }
 tauri-plugin-store           = "2"
 tauri-plugin-dialog          = "2"
 tauri-plugin-notification    = "2"

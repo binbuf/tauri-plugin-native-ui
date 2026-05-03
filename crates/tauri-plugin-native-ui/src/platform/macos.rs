@@ -51,7 +51,7 @@ pub fn subscribe<R: Runtime>(
     };
     use std::ptr::NonNull;
 
-    crate::with_main_thread(&app, move |_mtm| {
+    crate::with_main_thread(&app.clone(), move |_mtm| {
         let initial = theme_snapshot();
         let state = Arc::new(Mutex::new(super::subscription::State::new(initial)));
 
@@ -516,7 +516,7 @@ fn apply_backdrop_on_main_thread<R: Runtime>(
         }
         Vibrancy => {
             let material = map_material(opts.material.unwrap_or(VibrancyMaterial::WindowBackground));
-            apply_vibrancy(window, material, Some(NSVisualEffectState::Active), None)
+            apply_vibrancy(window, material, Some(NSVisualEffectState::Active), Option::<f64>::None)
                 .map_err(|e| PluginError::Platform(e.to_string()))?;
             Ok(BackdropApplied {
                 r#type: Vibrancy,
@@ -570,8 +570,8 @@ fn map_material(m: VibrancyMaterial) -> window_vibrancy::NSVisualEffectMaterial 
 pub(crate) unsafe fn reposition_traffic_lights(ns_window: &NSWindow, inset: TrafficLightInset) {
     for (kind, dx) in [
         (NSWindowButton::CloseButton, 0.0_f64),
-        (NSWindowButton::MiniaturizeButton, 20.0),
-        (NSWindowButton::ZoomButton, 40.0),
+        (NSWindowButton::MiniaturizeButton, 19.0),
+        (NSWindowButton::ZoomButton, 38.0),
     ] {
         if let Some(button) = ns_window.standardWindowButton(kind) {
             let mut origin = button.frame().origin;

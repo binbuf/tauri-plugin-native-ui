@@ -160,6 +160,12 @@ define_class!(
             self.forward_did_become_main(n);
         }
 
+        #[unsafe(method(windowDidBecomeKey:))]
+        fn window_did_become_key(&self, n: &NSNotification) {
+            self.reposition();
+            self.forward_did_become_key(n);
+        }
+
         #[unsafe(method(windowDidResize:))]
         fn window_did_resize(&self, n: &NSNotification) {
             self.reposition();
@@ -262,6 +268,15 @@ impl TrafficLightDelegate {
         }
     }
 
+    fn forward_did_become_key(&self, n: &NSNotification) {
+        if let Some(prev) = &self.ivars().previous_delegate {
+            if prev.respondsToSelector(sel!(windowDidBecomeKey:)) {
+                // SAFETY: signature matches the protocol declaration.
+                unsafe { let _: () = msg_send![prev, windowDidBecomeKey: n]; }
+            }
+        }
+    }
+
     fn forward_did_resize(&self, n: &NSNotification) {
         if let Some(prev) = &self.ivars().previous_delegate {
             if prev.respondsToSelector(sel!(windowDidResize:)) {
@@ -331,8 +346,9 @@ pub(crate) fn install_or_update<R: tauri::Runtime>(
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 let label_owned = label_owned.clone();
                 let app_handle = app_handle.clone();
+                let app_handle_inner = app_handle.clone();
                 let _ = app_handle.run_on_main_thread(move || {
-                    if let Some(registry) = app_handle.try_state::<DelegateRegistry>() {
+                    if let Some(registry) = app_handle_inner.try_state::<DelegateRegistry>() {
                         let _ = registry.remove(&label_owned);
                     }
                 });

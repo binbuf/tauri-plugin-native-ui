@@ -27,7 +27,7 @@ export function MiniAppShell() {
       <div className="mini-app-shell">
         <Titlebar>
           <Titlebar.LeftSlot>
-            <TrafficLights inset={{ x: 19, y: 18 }} />
+            <TrafficLights inset={{ x: 12, y: 7 }} />
           </Titlebar.LeftSlot>
           <Titlebar.CenterSlot />
           <Titlebar.RightSlot>
